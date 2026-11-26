@@ -1,0 +1,97 @@
+export const BUSINESS_TYPES = [
+  'การเงิน ธนาคาร และประกันภัย',
+  'เทคโนโลยีสารสนเทศ ซอฟต์แวร์ และโทรคมนาคม',
+  'สาธารณสุข โรงพยาบาล และบริการทางการแพทย์',
+  'ค้าปลีก ค้าส่ง และอีคอมเมิร์ซ',
+  'การผลิตและอุตสาหกรรม',
+  'อสังหาริมทรัพย์และก่อสร้าง',
+  'การขนส่ง โลจิสติกส์ และการท่องเที่ยว',
+  'การศึกษาและสถาบันวิจัย',
+  'สื่อ โฆษณา การตลาด และบันเทิง',
+  'บริการวิชาชีพ ที่ปรึกษา และกฎหมาย',
+  'พลังงาน สาธารณูปโภค และเกษตรกรรม',
+  'หน่วยงานภาครัฐและรัฐวิสาหกิจ',
+  'องค์กรไม่แสวงหาผลกำไรและสมาคม',
+  'ธุรกิจบริการอื่นๆ',
+];
+
+export const ORG_SIZES = [
+  { value: 'ขนาดเล็กมาก (น้อยกว่า 10 คน)', label: 'ขนาดเล็กมาก (Micro: น้อยกว่า 10 คน)' },
+  { value: 'ขนาดเล็ก (10–50 คน)', label: 'ขนาดเล็ก (Small: 10–50 คน)' },
+  { value: 'ขนาดกลาง (51–200 คน)', label: 'ขนาดกลาง (Medium: 51–200 คน)' },
+  { value: 'ขนาดใหญ่ (201–1,000 คน)', label: 'ขนาดใหญ่ (Large: 201–1,000 คน)' },
+  { value: 'องค์กรขนาดใหญ่มาก (มากกว่า 1,000 คน)', label: 'องค์กรขนาดใหญ่มาก (Enterprise: มากกว่า 1,000 คน)' },
+];
+
+export const JOB_LEVELS = [
+  'ผู้บริหารระดับสูง (C-Level / กรรมการ / ผู้อำนวยการ)',
+  'ผู้จัดการฝ่าย / หัวหน้าแผนก (Manager / Head)',
+  'เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล (DPO / ทีม PDPA)',
+  'หัวหน้างาน / ผู้เชี่ยวชาญ (Supervisor / Senior Specialist)',
+  'เจ้าหน้าที่ปฏิบัติการ (Officer / Staff)',
+  'ที่ปรึกษา / ผู้ตรวจสอบอิสระ (Consultant / Auditor)',
+];
+
+export const DEPARTMENTS = [
+  'เทคโนโลยีสารสนเทศและความมั่นคงปลอดภัย (IT / Cybersecurity)',
+  'กฎหมาย กำกับดูแล และบริหารความเสี่ยง (Legal / Compliance / Risk)',
+  'สำนักงาน DPO / คณะทำงาน PDPA',
+  'ทรัพยากรบุคคลและธุรการ (HR / Admin)',
+  'การตลาด การขาย และลูกค้าสัมพันธ์ (Marketing / Sales / CRM)',
+  'ปฏิบัติการและบริการลูกค้า (Operations / Customer Service)',
+  'บัญชี การเงิน และจัดซื้อ (Finance / Accounting / Procurement)',
+  'ตรวจสอบภายใน (Internal Audit)',
+  'ผู้บริหารองค์กร / กลยุทธ์ (Executive / Strategy)',
+  'ฝ่ายงานอื่นๆ',
+];
+
+export const ANSWER_CHOICES = [
+  {
+    value: 3,
+    key: '3',
+    code: 'Conformity',
+    label: 'ปฏิบัติสอดคล้องครบถ้วน',
+    shortLabel: 'ครบถ้วน',
+    pointsLabel: '3 คะแนน',
+    defaultHint: 'ดำเนินการครบถ้วนตามเกณฑ์และมีหลักฐานเชิงประจักษ์ชัดเจน',
+    activeClass: 'border-emerald-500 bg-emerald-50/90 text-emerald-950 ring-2 ring-emerald-500/20',
+    badgeClass: 'bg-emerald-600 text-white',
+    dotClass: 'bg-emerald-500',
+  },
+  {
+    value: 1,
+    key: '1',
+    code: 'Partial Conformity',
+    label: 'ปฏิบัติบางส่วน / ยังไม่ครบถ้วน',
+    shortLabel: 'บางส่วน',
+    pointsLabel: '1 คะแนน',
+    defaultHint: 'เริ่มดำเนินการแล้วแต่ยังไม่ครอบคลุมทุกส่วน หรือยังขาดหลักฐานบางรายการ',
+    activeClass: 'border-amber-500 bg-amber-50/90 text-amber-950 ring-2 ring-amber-500/20',
+    badgeClass: 'bg-amber-500 text-white',
+    dotClass: 'bg-amber-500',
+  },
+  {
+    value: 0,
+    key: '0',
+    code: 'Non-Conformity',
+    label: 'ยังไม่ได้ปฏิบัติ / ไม่สอดคล้อง',
+    shortLabel: 'ยังไม่ปฏิบัติ',
+    pointsLabel: '0 คะแนน',
+    defaultHint: 'ยังไม่มีการดำเนินการหรือยังไม่มีเอกสาร/หลักฐานรองรับ',
+    activeClass: 'border-rose-500 bg-rose-50/90 text-rose-950 ring-2 ring-rose-500/20',
+    badgeClass: 'bg-rose-600 text-white',
+    dotClass: 'bg-rose-500',
+  },
+  {
+    value: 'NA',
+    key: 'NA',
+    code: 'Not Applicable',
+    label: 'ไม่เกี่ยวข้องกับองค์กร (N/A)',
+    shortLabel: 'ไม่เกี่ยวข้อง',
+    pointsLabel: 'ไม่คิดคะแนน',
+    defaultHint: 'ลักษณะงานขององค์กรไม่เข้าข่ายเงื่อนไขข้อนี้ (ตัดออกจากตัวหาร)',
+    activeClass: 'border-slate-500 bg-slate-100 text-slate-900 ring-2 ring-slate-400/20',
+    badgeClass: 'bg-slate-600 text-white',
+    dotClass: 'bg-slate-500',
+  },
+];

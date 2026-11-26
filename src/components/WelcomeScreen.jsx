@@ -1,0 +1,346 @@
+import { useState } from 'react';
+import {
+  ShieldCheck,
+  Lock,
+  Clock,
+  Layers,
+  ArrowRight,
+  PlayCircle,
+  RotateCcw,
+  Building2,
+  Users,
+  Briefcase,
+  Network,
+  CheckCircle2,
+  Sparkles,
+} from 'lucide-react';
+import {
+  BUSINESS_TYPES,
+  ORG_SIZES,
+  JOB_LEVELS,
+  DEPARTMENTS,
+} from '../data/demographics';
+import { formatThaiDateTime } from '../utils/storage';
+
+export default function WelcomeScreen({
+  initialDemographics,
+  hasSavedProgress,
+  savedAnsweredCount,
+  totalQuestions,
+  lastSavedAt,
+  domains,
+  onStart,
+  onResume,
+  onClearSaved,
+}) {
+  const [form, setForm] = useState({
+    businessType: initialDemographics?.businessType || '',
+    orgSize: initialDemographics?.orgSize || '',
+    jobLevel: initialDemographics?.jobLevel || '',
+    department: initialDemographics?.department || '',
+  });
+  const [touched, setTouched] = useState(false);
+
+  const isValid =
+    form.businessType && form.orgSize && form.jobLevel && form.department;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!isValid) return;
+    onStart(form);
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      {/* Resume Banner if saved progress exists */}
+      {hasSavedProgress && savedAnsweredCount > 0 && (
+        <div className="mb-8 rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-50 via-white to-emerald-50 p-5 shadow-sm">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+                <PlayCircle className="h-6 w-6" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  พบแบบประเมินที่คุณทำค้างไว้ในเครื่องนี้
+                </h2>
+                <p className="mt-0.5 text-sm text-slate-600">
+                  ตอบไปแล้ว{' '}
+                  <span className="font-bold text-brand-700">
+                    {savedAnsweredCount} / {totalQuestions} ข้อ
+                  </span>{' '}
+                  ({Math.round((savedAnsweredCount / totalQuestions) * 100)}%)
+                  {lastSavedAt && (
+                    <span className="text-slate-500">
+                      {' '}
+                      • บันทึกล่าสุด {formatThaiDateTime(lastSavedAt)}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onResume}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+              >
+                <PlayCircle className="h-4 w-4" />
+                ทำต่อจากจุดเดิม
+              </button>
+              <button
+                type="button"
+                onClick={onClearSaved}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <RotateCcw className="h-4 w-4" />
+                ล้างข้อมูลเริ่มใหม่
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        {/* Left: Hero & Value Proposition */}
+        <div className="space-y-6 lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-800">
+            <Sparkles className="h-3.5 w-3.5 text-brand-600" />
+            อ้างอิงประกาศ สคส. พ.ศ. 2569 • เกณฑ์ 4 กลุ่ม 10 ด้าน 128 ข้อ
+          </div>
+
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+            ประเมินความพร้อมมาตรฐาน{' '}
+            <span className="bg-gradient-to-r from-brand-700 to-brand-500 bg-clip-text text-transparent">
+              การคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            </span>
+          </h1>
+
+          <p className="text-base leading-relaxed text-slate-600">
+            เครื่องมือประเมินตนเอง (Self-Assessment) สำหรับองค์กรและผู้ปฏิบัติงาน
+            เพื่อตรวจสอบช่องว่างทางกฎหมาย (Gap Analysis) และรับรายงานวิเคราะห์คะแนนพร้อมกราฟ
+            Radar Chart แยก 10 ด้านทันทีหลังทำครบทุกข้อ
+          </p>
+
+          {/* 3 Feature Highlight Cards */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">ไม่เก็บข้อมูลส่วนบุคคล</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                ไม่ต้องสมัครสมาชิก ไม่เก็บชื่อหรืออีเมล เก็บเฉพาะสถิติตามกลุ่มธุรกิจ
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Clock className="h-5 w-5" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">Auto-Save ทำต่อได้เสมอ</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                บันทึกคำตอบลงเครื่องอัตโนมัติทุกคลิก ปิดเว็บแล้วกลับมาทำต่อได้ไม่หาย
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <Layers className="h-5 w-5" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">106 ข้อกฎหมาย + 22 แนวปฏิบัติ</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                คำนวณระดับการรับรองตามเกณฑ์จริง สคส. พร้อมพิมพ์รายงาน PDF ได้ทันที
+              </p>
+            </div>
+          </div>
+
+          {/* 10 Domains Preview */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+              <ShieldCheck className="h-4 w-4 text-brand-600" />
+              โครงสร้างแบบประเมินทั้ง 10 ด้าน (ใช้เวลาประมาณ 15–20 นาที)
+            </h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {domains.map((d) => (
+                <div
+                  key={d.id}
+                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                >
+                  <span className="truncate font-medium text-slate-700">
+                    <span className="mr-1.5 font-bold text-brand-700">{d.id}.</span>
+                    {d.shortTh}
+                  </span>
+                  <span className="ml-2 shrink-0 rounded-md bg-white px-2 py-0.5 font-semibold text-slate-500 ring-1 ring-slate-200">
+                    {d.questionCount} ข้อ
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Demographic Registration Form Card */}
+        <div className="lg:col-span-5">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/60 sm:p-7"
+          >
+            <div className="mb-5 border-b border-slate-100 pb-4">
+              <h2 className="text-lg font-bold text-slate-900">
+                ระบุข้อมูลบริบทองค์กรก่อนเริ่มทำ
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                ข้อมูลด้านล่างใช้เพื่อการวิเคราะห์ภาพรวมตามกลุ่มอุตสาหกรรมเท่านั้น{' '}
+                <strong className="text-slate-700">ไม่มีการเก็บข้อมูลที่ระบุตัวบุคคล</strong>
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Business Type */}
+              <div>
+                <label
+                  htmlFor="businessType"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Building2 className="h-4 w-4 text-brand-600" />
+                  ประเภทธุรกิจ / อุตสาหกรรม <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="businessType"
+                  value={form.businessType}
+                  onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+                  className={`w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
+                    touched && !form.businessType
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกประเภทธุรกิจ --</option>
+                  {BUSINESS_TYPES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {touched && !form.businessType && (
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกประเภทธุรกิจ</p>
+                )}
+              </div>
+
+              {/* Organization Size */}
+              <div>
+                <label
+                  htmlFor="orgSize"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Users className="h-4 w-4 text-brand-600" />
+                  ขนาดองค์กร <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="orgSize"
+                  value={form.orgSize}
+                  onChange={(e) => setForm({ ...form, orgSize: e.target.value })}
+                  className={`w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
+                    touched && !form.orgSize
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกขนาดองค์กร --</option>
+                  {ORG_SIZES.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+                {touched && !form.orgSize && (
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกขนาดองค์กร</p>
+                )}
+              </div>
+
+              {/* Job Level */}
+              <div>
+                <label
+                  htmlFor="jobLevel"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Briefcase className="h-4 w-4 text-brand-600" />
+                  ระดับตำแหน่งงาน <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="jobLevel"
+                  value={form.jobLevel}
+                  onChange={(e) => setForm({ ...form, jobLevel: e.target.value })}
+                  className={`w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
+                    touched && !form.jobLevel
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกระดับตำแหน่ง --</option>
+                  {JOB_LEVELS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {touched && !form.jobLevel && (
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกระดับตำแหน่ง</p>
+                )}
+              </div>
+
+              {/* Department */}
+              <div>
+                <label
+                  htmlFor="department"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Network className="h-4 w-4 text-brand-600" />
+                  ฝ่าย / สายงาน <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="department"
+                  value={form.department}
+                  onChange={(e) => setForm({ ...form, department: e.target.value })}
+                  className={`w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 ${
+                    touched && !form.department
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกฝ่าย / สายงาน --</option>
+                  {DEPARTMENTS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {touched && !form.department && (
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกฝ่ายหรือสายงาน</p>
+                )}
+              </div>
+            </div>
+
+            {/* Privacy assurance box */}
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                เมื่อทำครบ 128 ข้อ ระบบจะบันทึกเฉพาะคะแนนและข้อมูลกลุ่มธุรกิจข้างต้นเพื่อวิเคราะห์เชิงสถิติ
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-brand-600/20 transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+            >
+              <span>เริ่มทำแบบประเมิน 128 ข้อ</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
