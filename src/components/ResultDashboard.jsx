@@ -80,7 +80,6 @@ export default function ResultDashboard({
   demographics,
   results,
   sheetSyncStatus,
-  sheetSyncError,
   onRetrySync,
   onBackToEdit,
   onReset,
@@ -133,32 +132,20 @@ export default function ResultDashboard({
         </div>
       </div>
 
-      {/* Google Sheets Sync Banner (hidden when printing) */}
+      {/* Submission Sync Banner (hidden when printing) */}
       <div className="no-print">
         {sheetSyncStatus === 'sending' && (
           <div className="flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-xs font-medium text-brand-800">
             <RefreshCw className="h-4 w-4 animate-spin" />
-            <span>กำลังบันทึกผลคะแนนลงฐานข้อมูล Google Sheets...</span>
+            <span>กำลังบันทึกผลการประเมิน...</span>
           </div>
         )}
         {sheetSyncStatus === 'sent' && (
           <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
             <Database className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>
-              บันทึกผลสถิติลงฐานข้อมูล Google Sheets เรียบร้อยแล้ว (รหัสอ้างอิง:{' '}
+              บันทึกผลการประเมินเรียบร้อยแล้ว (รหัสอ้างอิง:{' '}
               <strong>{submissionId}</strong>) — ไม่มีการจัดเก็บข้อมูลส่วนบุคคลใดๆ
-            </span>
-          </div>
-        )}
-        {sheetSyncStatus === 'unconfigured' && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-xs text-slate-600">
-            <Database className="h-4 w-4 shrink-0 text-slate-500" />
-            <span>
-              <strong>โหมดทดสอบ (Local):</strong> ยังไม่ได้กำหนดค่า{' '}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">
-                VITE_GAS_WEBHOOK_URL
-              </code>{' '}
-              ระบบแสดงผลรายงานครบถ้วนในเครื่องของคุณแล้ว
             </span>
           </div>
         )}
@@ -167,7 +154,7 @@ export default function ResultDashboard({
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                ไม่สามารถส่งข้อมูลไป Google Sheets ได้ชั่วคราว ({sheetSyncError}) แต่คุณสามารถดูและพิมพ์รายงานได้ทันที
+                ไม่สามารถบันทึกผลการประเมินเข้าระบบได้ชั่วคราว แต่คุณสามารถดูและพิมพ์รายงานได้ทันที
               </span>
             </div>
             <button
@@ -295,21 +282,21 @@ export default function ResultDashboard({
             {/* 4-Stat Counters */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div className="rounded-xl bg-white/90 p-3 ring-1 ring-slate-200/70">
-                <div className="text-[11px] font-medium text-slate-500">ปฏิบัติครบถ้วน (3)</div>
+                <div className="text-[11px] font-medium text-slate-500">ปฏิบัติครบถ้วน</div>
                 <div className="mt-0.5 text-xl font-bold text-emerald-600">
                   {results.counts.conformity}{' '}
                   <span className="text-xs font-normal text-slate-400">ข้อ</span>
                 </div>
               </div>
               <div className="rounded-xl bg-white/90 p-3 ring-1 ring-slate-200/70">
-                <div className="text-[11px] font-medium text-slate-500">ปฏิบัติบางส่วน (1)</div>
+                <div className="text-[11px] font-medium text-slate-500">ปฏิบัติบางส่วน</div>
                 <div className="mt-0.5 text-xl font-bold text-amber-600">
                   {results.counts.partial}{' '}
                   <span className="text-xs font-normal text-slate-400">ข้อ</span>
                 </div>
               </div>
               <div className="rounded-xl bg-white/90 p-3 ring-1 ring-slate-200/70">
-                <div className="text-[11px] font-medium text-slate-500">ยังไม่ปฏิบัติ (0)</div>
+                <div className="text-[11px] font-medium text-slate-500">ยังไม่ปฏิบัติ</div>
                 <div className="mt-0.5 text-xl font-bold text-rose-600">
                   {results.counts.nonConformity}{' '}
                   <span className="text-xs font-normal text-slate-400">ข้อ</span>
@@ -485,9 +472,9 @@ export default function ResultDashboard({
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <th className="rounded-tl-lg px-3 py-2.5 font-bold">ด้าน</th>
-                <th className="px-2 py-2.5 text-center font-bold">ครบถ้วน (3)</th>
-                <th className="px-2 py-2.5 text-center font-bold">บางส่วน (1)</th>
-                <th className="px-2 py-2.5 text-center font-bold">ไม่ทำ (0)</th>
+                <th className="px-2 py-2.5 text-center font-bold">ครบถ้วน</th>
+                <th className="px-2 py-2.5 text-center font-bold">บางส่วน</th>
+                <th className="px-2 py-2.5 text-center font-bold">ยังไม่ปฏิบัติ</th>
                 <th className="px-2 py-2.5 text-center font-bold">N/A</th>
                 <th className="px-2 py-2.5 text-center font-bold">ข้อกฎหมายไม่ผ่าน</th>
                 <th className="w-40 rounded-tr-lg px-3 py-2.5 text-right font-bold">
@@ -616,7 +603,7 @@ export default function ResultDashboard({
                         : 'bg-rose-100 text-rose-800'
                     }`}
                   >
-                    {item.answer === 1 ? 'ปฏิบัติบางส่วน (1 คะแนน)' : 'ยังไม่ได้ปฏิบัติ (0 คะแนน)'}
+                    {item.answer === 1 ? 'ปฏิบัติบางส่วน' : 'ยังไม่ได้ปฏิบัติ'}
                   </span>
                 </div>
                 <p className="mt-2 font-medium leading-relaxed text-slate-800">

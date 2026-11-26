@@ -9,7 +9,6 @@ import {
   Send,
   Sparkles,
   Clock,
-  Save,
 } from 'lucide-react';
 import QuestionCard from './QuestionCard';
 
@@ -230,11 +229,6 @@ export default function AssessmentWizard({
                   <span>ไปยังข้อที่ยังไม่ได้ตอบ ({totalUnanswered} ข้อ)</span>
                 </button>
               )}
-
-              <p className="mt-2.5 flex items-center justify-center gap-1 text-[11px] text-slate-400">
-                <Save className="h-3.5 w-3.5 text-emerald-500" />
-                ระบบบันทึกคำตอบอัตโนมัติในเครื่องนี้
-              </p>
             </div>
           </div>
         </aside>

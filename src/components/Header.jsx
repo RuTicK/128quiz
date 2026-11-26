@@ -1,11 +1,9 @@
-import { ShieldCheck, Save, RotateCcw, FileBarChart2 } from 'lucide-react';
-import { formatThaiDateTime } from '../utils/storage';
+import { ShieldCheck, RotateCcw, FileBarChart2 } from 'lucide-react';
 
 export default function Header({
   step,
   totalAnswered,
   totalQuestions,
-  lastSavedAt,
   onReset,
   onGoHome,
 }) {
@@ -41,22 +39,12 @@ export default function Header({
         {/* Status & Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
           {step === 'assessment' && (
-            <>
-              <div className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 md:flex">
-                <Save className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  บันทึกอัตโนมัติแล้ว
-                  {lastSavedAt ? ` (${formatThaiDateTime(lastSavedAt).split(' ').pop()})` : ''}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
-                <FileBarChart2 className="h-3.5 w-3.5 text-brand-600" />
-                <span>
-                  {totalAnswered}/{totalQuestions} ข้อ ({pct}%)
-                </span>
-              </div>
-            </>
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+              <FileBarChart2 className="h-3.5 w-3.5 text-brand-600" />
+              <span>
+                {totalAnswered}/{totalQuestions} ข้อ ({pct}%)
+              </span>
+            </div>
           )}
 
           {(step === 'assessment' || step === 'result') && (

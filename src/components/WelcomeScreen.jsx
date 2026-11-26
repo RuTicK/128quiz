@@ -139,9 +139,9 @@ export default function WelcomeScreen({
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                 <Clock className="h-5 w-5" />
               </div>
-              <h3 className="text-sm font-bold text-slate-900">Auto-Save ทำต่อได้เสมอ</h3>
+              <h3 className="text-sm font-bold text-slate-900">ทำค้างไว้ กลับมาทำต่อได้เสมอ</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                บันทึกคำตอบลงเครื่องอัตโนมัติทุกคลิก ปิดเว็บแล้วกลับมาทำต่อได้ไม่หาย
+                สามารถหยุดพักแล้วกลับมาทำต่อจากข้อเดิมได้ทันทีโดยไม่ต้องเริ่มใหม่
               </p>
             </div>
 

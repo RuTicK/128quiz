@@ -114,26 +114,17 @@ export default function QuestionCard({ question, value, onSelect }) {
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/70'
               }`}
             >
-              <div className="flex w-full items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
-                      isSelected
-                        ? `border-transparent ${choice.dotClass}`
-                        : 'border-slate-300 bg-white group-hover:border-slate-400'
-                    }`}
-                  >
-                    {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                  </span>
-                  <span className="text-sm font-bold">{choice.label}</span>
-                </div>
+              <div className="flex w-full items-center gap-2">
                 <span
-                  className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                    isSelected ? choice.badgeClass : 'bg-slate-100 text-slate-600'
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
+                    isSelected
+                      ? `border-transparent ${choice.dotClass}`
+                      : 'border-slate-300 bg-white group-hover:border-slate-400'
                   }`}
                 >
-                  {choice.pointsLabel}
+                  {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
                 </span>
+                <span className="text-sm font-bold">{choice.label}</span>
               </div>
               <p
                 className={`mt-1.5 pl-6 text-xs leading-relaxed ${

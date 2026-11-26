@@ -50,7 +50,6 @@ export default function App() {
   const [sheetSyncStatus, setSheetSyncStatus] = useState(
     () => initialSaved?.sheetSyncStatus || 'idle'
   );
-  const [sheetSyncError, setSheetSyncError] = useState('');
 
   const results = useMemo(
     () => calculateAssessmentResults(domains, questions, answers),
@@ -103,7 +102,6 @@ export default function App() {
   const sendPayloadToSheet = useCallback(
     async (subId) => {
       setSheetSyncStatus('sending');
-      setSheetSyncError('');
       const payload = buildSubmissionPayload({
         submissionId: subId,
         demographics,
@@ -112,9 +110,6 @@ export default function App() {
       });
       const res = await submitToGoogleSheet(payload);
       setSheetSyncStatus(res.status);
-      if (res.status === 'error') {
-        setSheetSyncError(res.message || 'ไม่สามารถเชื่อมต่อได้');
-      }
     },
     [demographics, results, answers]
   );
@@ -151,7 +146,6 @@ export default function App() {
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
-    setSheetSyncError('');
     setStep('welcome');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -164,7 +158,6 @@ export default function App() {
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
-    setSheetSyncError('');
   }, []);
 
   return (
@@ -173,7 +166,6 @@ export default function App() {
         step={step}
         totalAnswered={results.totalAnswered}
         totalQuestions={results.totalQuestions}
-        lastSavedAt={lastSavedAt}
         onReset={handleReset}
         onGoHome={() => setStep('welcome')}
       />
@@ -219,7 +211,6 @@ export default function App() {
             demographics={demographics}
             results={results}
             sheetSyncStatus={sheetSyncStatus}
-            sheetSyncError={sheetSyncError}
             onRetrySync={() => sendPayloadToSheet(submissionId)}
             onBackToEdit={() => {
               setStep('assessment');
