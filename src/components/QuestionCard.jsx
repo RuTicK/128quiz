@@ -16,7 +16,7 @@ export default function QuestionCard({ question, value, onSelect }) {
   return (
     <article
       id={`question-${question.id}`}
-      className={`rounded-2xl border bg-white p-5 transition-all sm:p-6 ${
+      className={`rounded-2xl border bg-white p-4 transition-all sm:p-6 ${
         isAnswered
           ? 'border-slate-200 shadow-sm'
           : 'border-slate-200/90 shadow-sm ring-1 ring-transparent hover:border-brand-200'
@@ -24,32 +24,32 @@ export default function QuestionCard({ question, value, onSelect }) {
     >
       {/* Question Top Meta */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span className="inline-flex items-center rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white">
             ข้อที่ {question.id}
           </span>
 
           {question.isMandatory ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200">
-              <Scale className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 sm:text-xs">
+              <Scale className="h-3 w-3 shrink-0" />
               ข้อที่กฎหมายกำหนด
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
-              <Sparkles className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200 sm:text-xs">
+              <Sparkles className="h-3 w-3 shrink-0" />
               แนวปฏิบัติที่ดี
             </span>
           )}
 
           {question.lawRef && question.lawRef !== 'แนวปฏิบัติที่ดี' && (
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+            <span className="max-w-full break-words rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 sm:text-xs">
               {question.lawRef}
             </span>
           )}
         </div>
 
         {isAnswered && (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-600">
             <CheckCircle2 className="h-4 w-4" />
             ตอบแล้ว
           </span>
@@ -57,7 +57,7 @@ export default function QuestionCard({ question, value, onSelect }) {
       </div>
 
       {/* Question Text */}
-      <h3 className="text-base font-semibold leading-relaxed text-slate-900 sm:text-[17px]">
+      <h3 className="text-[15px] font-semibold leading-relaxed text-slate-900 sm:text-[17px]">
         {question.question}
       </h3>
 
@@ -108,7 +108,7 @@ export default function QuestionCard({ question, value, onSelect }) {
               type="button"
               onClick={() => onSelect(question.id, choice.value)}
               aria-pressed={isSelected}
-              className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition-all ${
+              className={`group flex min-h-[54px] flex-col items-start rounded-xl border p-3.5 text-left transition-all active:scale-[0.99] ${
                 isSelected
                   ? choice.activeClass
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/70'

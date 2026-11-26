@@ -100,23 +100,23 @@ export default function ResultDashboard({
   const displayedGaps = showAllGaps ? unpassedMandatory : unpassedMandatory.slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Top Action Bar (hidden when printing) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between no-print">
         <button
           type="button"
           onClick={onBackToEdit}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.99] sm:w-auto"
         >
           <ArrowLeft className="h-4 w-4" />
           กลับไปดู/แก้ไขคำตอบ
         </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] sm:w-auto"
           >
             <Printer className="h-4 w-4" />
             พิมพ์รายงาน / บันทึกเป็น PDF
@@ -124,7 +124,7 @@ export default function ResultDashboard({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 active:scale-[0.99] sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
             ทำแบบประเมินใหม่
@@ -348,7 +348,7 @@ export default function ResultDashboard({
       {/* Radar Chart + Strengths & Priority Gaps */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 print-break-inside-avoid">
         {/* Radar Chart */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
           <div className="mb-2">
             <h3 className="text-base font-bold text-slate-900">
               กราฟเรดาร์วิเคราะห์ความพร้อมรายด้าน (10 ด้าน)
@@ -357,13 +357,13 @@ export default function ResultDashboard({
               เปรียบเทียบคะแนนรายด้านของคุณ (สีน้ำเงิน) กับเกณฑ์มาตรฐานเครื่องหมายรับรอง 90% (เส้นประสีเขียว)
             </p>
           </div>
-          <div className="h-[340px] w-full">
+          <div className="h-[270px] w-full sm:h-[340px]">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="74%" data={radarData}>
+              <RadarChart cx="50%" cy="50%" outerRadius="64%" data={radarData}>
                 <PolarGrid stroke="#e2e8f0" />
                 <PolarAngleAxis
                   dataKey="domain"
-                  tick={{ fill: '#334155', fontSize: 12, fontWeight: 600 }}
+                  tick={{ fill: '#334155', fontSize: 11, fontWeight: 600 }}
                 />
                 <PolarRadiusAxis
                   angle={90}
@@ -462,12 +462,80 @@ export default function ResultDashboard({
         </div>
       </div>
 
-      {/* 10-Domain Detailed Breakdown Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print-break-inside-avoid">
+      {/* 10-Domain Detailed Breakdown (Mobile Cards + Desktop/Print Table) */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 print-break-inside-avoid">
         <h3 className="text-base font-bold text-slate-900">
-          ตารางสรุปคะแนนและสถานะแยกตาม 10 ด้าน
+          สรุปคะแนนและสถานะแยกตาม 10 ด้าน
         </h3>
-        <div className="mt-4 overflow-x-auto">
+
+        {/* Mobile Card List (hidden on md+ and when printing) */}
+        <div className="mt-4 space-y-3 md:hidden print:hidden">
+          {results.domainResults.map((d) => {
+            const pct = d.percentage ?? 0;
+            const barColor =
+              pct >= 90
+                ? 'bg-emerald-500'
+                : pct >= 80
+                ? 'bg-brand-500'
+                : pct >= 60
+                ? 'bg-amber-500'
+                : 'bg-rose-500';
+            return (
+              <div
+                key={d.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900">
+                      {d.id}. {d.nameTh}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{d.nameEn}</div>
+                  </div>
+                  <span className="shrink-0 text-sm font-extrabold text-slate-900">
+                    {d.percentage !== null ? `${d.percentage}%` : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                  <div
+                    className={`h-full rounded-full ${barColor}`}
+                    style={{ width: `${Math.min(100, pct)}%` }}
+                  />
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    <span className="font-semibold text-emerald-700">
+                      ครบ {d.conformity}
+                    </span>
+                    <span className="font-semibold text-amber-600">
+                      บางส่วน {d.partial}
+                    </span>
+                    <span className="font-semibold text-rose-600">
+                      ไม่ทำ {d.nonConformity}
+                    </span>
+                    {d.na > 0 && (
+                      <span className="text-slate-500">N/A {d.na}</span>
+                    )}
+                  </div>
+                  {d.mandatoryUnpassed === 0 ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      <CheckCircle2 className="h-3 w-3" /> กฎหมายผ่านครบ
+                    </span>
+                  ) : (
+                    <span className="inline-flex shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800">
+                      ขาดข้อกฎหมาย {d.mandatoryUnpassed}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop & Print Table */}
+        <div className="mt-4 hidden overflow-x-auto md:block print:block">
           <table className="w-full min-w-[680px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">

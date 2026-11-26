@@ -11,20 +11,21 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 no-print">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
         {/* Brand */}
         <button
           type="button"
           onClick={onGoHome}
-          className="flex items-center gap-3 text-left transition-opacity hover:opacity-85"
+          className="flex min-w-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85 sm:gap-3"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white shadow-sm sm:h-10 sm:w-10">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
-                PDPA 128 Self-Assessment
+                PDPA 128
+                <span className="hidden xs:inline sm:inline"> Self-Assessment</span>
               </span>
               <span className="hidden rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 sm:inline-block">
                 เกณฑ์ สคส. 2569
@@ -37,12 +38,13 @@ export default function Header({
         </button>
 
         {/* Status & Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           {step === 'assessment' && (
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+            <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 sm:gap-2 sm:px-3">
               <FileBarChart2 className="h-3.5 w-3.5 text-brand-600" />
               <span>
-                {totalAnswered}/{totalQuestions} ข้อ ({pct}%)
+                {totalAnswered}/{totalQuestions}
+                <span className="hidden sm:inline"> ข้อ</span> ({pct}%)
               </span>
             </div>
           )}
@@ -52,7 +54,7 @@ export default function Header({
               type="button"
               onClick={onReset}
               title="เริ่มทำแบบประเมินใหม่ทั้งหมด"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 active:scale-95"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">เริ่มใหม่</span>

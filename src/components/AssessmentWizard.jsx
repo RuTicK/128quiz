@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,11 +23,20 @@ export default function AssessmentWizard({
   isSubmitting,
 }) {
   const [showUnansweredOnly, setShowUnansweredOnly] = useState(false);
+  const mobilePillRefs = useRef({});
 
   const currentDomain = useMemo(
     () => domains.find((d) => d.id === currentDomainId) || domains[0],
     [domains, currentDomainId]
   );
+
+  // Auto-center active domain pill in horizontal mobile strip
+  useEffect(() => {
+    const el = mobilePillRefs.current[currentDomain.id];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [currentDomain.id]);
 
   const domainStats = useMemo(() => {
     const stats = {};
@@ -99,19 +108,22 @@ export default function AssessmentWizard({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Mobile horizontal domain selector */}
-      <div className="mb-4 lg:hidden">
-        <div className="thin-scrollbar flex gap-2 overflow-x-auto pb-2">
+    <div className="mx-auto max-w-7xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
+      {/* Mobile horizontal domain selector + quick jump */}
+      <div className="mb-4 space-y-2.5 lg:hidden">
+        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
           {domains.map((d) => {
             const st = domainStats[d.id];
             const active = d.id === currentDomain.id;
             return (
               <button
                 key={d.id}
+                ref={(el) => {
+                  mobilePillRefs.current[d.id] = el;
+                }}
                 type="button"
                 onClick={() => handleDomainChange(d.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition active:scale-95 ${
                   active
                     ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
                     : st.isComplete
@@ -135,6 +147,36 @@ export default function AssessmentWizard({
               </button>
             );
           })}
+        </div>
+
+        {/* Mobile Quick Action Row */}
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+          <span className="text-slate-600">
+            เสร็จแล้ว <strong className="text-slate-900">{completedDomainsCount}/10</strong> ด้าน
+            {totalUnanswered > 0 && (
+              <span className="ml-1.5 text-slate-400">• ~{remainingMinutes} นาที</span>
+            )}
+          </span>
+          {totalUnanswered === 0 ? (
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={onSubmitAssessment}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+            >
+              <Send className="h-3.5 w-3.5" />
+              ส่งแบบประเมิน
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={jumpToFirstUnanswered}
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              ไปข้อที่ยังไม่ตอบ ({totalUnanswered})
+            </button>
+          )}
         </div>
       </div>
 
@@ -249,8 +291,8 @@ export default function AssessmentWizard({
           )}
 
           {/* Domain Header Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start sm:gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-bold text-white">
@@ -260,30 +302,32 @@ export default function AssessmentWizard({
                     {currentDomain.group}
                   </span>
                 </div>
-                <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
+                <h1 className="mt-2 text-lg font-bold text-slate-900 sm:text-2xl">
                   {currentDomain.nameTh}
                 </h1>
-                <p className="text-sm font-medium text-slate-500">{currentDomain.nameEn}</p>
+                <p className="text-xs font-medium text-slate-500 sm:text-sm">
+                  {currentDomain.nameEn}
+                </p>
               </div>
 
-              <div className="flex flex-col items-start gap-2 sm:items-end">
+              <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
                 <div className="text-xs font-semibold text-slate-700">
-                  ตอบแล้วในด้านนี้:{' '}
+                  ตอบแล้ว:{' '}
                   <span className="text-brand-700">
-                    {currentStat.answered} / {currentStat.total} ข้อ
+                    {currentStat.answered}/{currentStat.total} ข้อ
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowUnansweredOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     showUnansweredOnly
                       ? 'border-brand-500 bg-brand-50 text-brand-700'
                       : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
                   <Filter className="h-3.5 w-3.5" />
-                  {showUnansweredOnly ? 'แสดงทุกข้อในด้านนี้' : 'กรองเฉพาะข้อที่ยังไม่ตอบ'}
+                  {showUnansweredOnly ? 'แสดงทุกข้อ' : 'เฉพาะข้อที่ยังไม่ตอบ'}
                 </button>
               </div>
             </div>
@@ -332,20 +376,21 @@ export default function AssessmentWizard({
             </div>
           )}
 
-          {/* Bottom Navigation Bar */}
-          <div className="sticky bottom-3 z-30 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-lg shadow-slate-900/5 backdrop-blur">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Bottom Navigation Bar (Fixed at bottom on Mobile, Sticky card on Desktop) */}
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-2.5 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:sticky lg:inset-x-auto lg:bottom-3 lg:rounded-2xl lg:border lg:p-4 lg:shadow-lg lg:shadow-slate-900/5">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 disabled={isFirst}
                 onClick={() => handleDomainChange(domains[currentIdx - 1].id)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1.5 sm:px-4"
               >
                 <ChevronLeft className="h-4 w-4" />
-                ด้านก่อนหน้า
+                <span className="sm:hidden">ก่อนหน้า</span>
+                <span className="hidden sm:inline">ด้านก่อนหน้า</span>
               </button>
 
-              <div className="hidden text-center text-xs text-slate-500 sm:block">
+              <div className="hidden text-center text-xs text-slate-500 md:block">
                 ความคืบหน้ารวม:{' '}
                 <strong className="text-slate-900">
                   {totalAnswered} / {questions.length} ข้อ
@@ -359,29 +404,39 @@ export default function AssessmentWizard({
                 <button
                   type="button"
                   onClick={() => handleDomainChange(domains[currentIdx + 1].id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] sm:flex-initial sm:px-5"
                 >
-                  ด้านถัดไป ({domains[currentIdx + 1].id}. {domains[currentIdx + 1].shortTh})
-                  <ChevronRight className="h-4 w-4" />
+                  <span className="truncate sm:hidden">
+                    ด้านถัดไป ({domains[currentIdx + 1].id}/10)
+                  </span>
+                  <span className="hidden sm:inline">
+                    ด้านถัดไป ({domains[currentIdx + 1].id}. {domains[currentIdx + 1].shortTh})
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0" />
                 </button>
               ) : totalUnanswered === 0 ? (
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={onSubmitAssessment}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 sm:flex-initial sm:px-6"
                 >
-                  <Send className="h-4 w-4" />
-                  {isSubmitting ? 'กำลังบันทึกและประมวลผล...' : 'ส่งแบบประเมินและดูสรุปผล'}
+                  <Send className="h-4 w-4 shrink-0" />
+                  <span>
+                    {isSubmitting ? 'กำลังประมวลผล...' : 'ส่งแบบประเมิน'}
+                    <span className="hidden sm:inline">และดูสรุปผล</span>
+                  </span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={jumpToFirstUnanswered}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98] sm:flex-initial sm:px-5 sm:text-sm"
                 >
-                  <AlertCircle className="h-4 w-4" />
-                  เหลือ {totalUnanswered} ข้อ — ไปยังข้อที่ยังไม่ตอบ
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    เหลือ {totalUnanswered} ข้อ — ไปข้อที่ขาด
+                  </span>
                 </button>
               )}
             </div>
