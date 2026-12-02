@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from 'react';
 import questionBank from './data/questions.json';
 import Header from './components/Header';
+import AdBanner from './components/AdBanner';
 import WelcomeScreen from './components/WelcomeScreen';
 import AssessmentWizard from './components/AssessmentWizard';
 
@@ -161,7 +162,10 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      {/* Top Ad Banner */}
+      <AdBanner slot="top" />
+
       <Header
         step={step}
         totalAnswered={results.totalAnswered}
@@ -170,56 +174,63 @@ export default function App() {
         onGoHome={() => setStep('welcome')}
       />
 
-      {step === 'welcome' && (
-        <WelcomeScreen
-          initialDemographics={demographics}
-          hasSavedProgress={results.totalAnswered > 0}
-          savedAnsweredCount={results.totalAnswered}
-          totalQuestions={results.totalQuestions}
-          lastSavedAt={lastSavedAt}
-          domains={domains}
-          onStart={handleStart}
-          onResume={handleResume}
-          onClearSaved={handleClearSavedFromWelcome}
-        />
-      )}
-
-      {step === 'assessment' && (
-        <AssessmentWizard
-          domains={domains}
-          questions={questions}
-          answers={answers}
-          currentDomainId={currentDomainId}
-          onSelectDomain={setCurrentDomainId}
-          onAnswer={handleAnswer}
-          onSubmitAssessment={handleSubmitAssessment}
-          isSubmitting={isSubmitting}
-        />
-      )}
-
-      {step === 'result' && (
-        <Suspense
-          fallback={
-            <div className="mx-auto max-w-4xl px-4 py-20 text-center text-sm font-medium text-slate-500">
-              กำลังจัดทำรายงานสรุปผลและกราฟ Radar Chart...
-            </div>
-          }
-        >
-          <ResultDashboard
-            submissionId={submissionId}
-            submittedAt={submittedAt}
-            demographics={demographics}
-            results={results}
-            sheetSyncStatus={sheetSyncStatus}
-            onRetrySync={() => sendPayloadToSheet(submissionId)}
-            onBackToEdit={() => {
-              setStep('assessment');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onReset={handleReset}
+      <div className="flex-1">
+        {step === 'welcome' && (
+          <WelcomeScreen
+            initialDemographics={demographics}
+            hasSavedProgress={results.totalAnswered > 0}
+            savedAnsweredCount={results.totalAnswered}
+            totalQuestions={results.totalQuestions}
+            lastSavedAt={lastSavedAt}
+            domains={domains}
+            onStart={handleStart}
+            onResume={handleResume}
+            onClearSaved={handleClearSavedFromWelcome}
           />
-        </Suspense>
-      )}
+        )}
+
+        {step === 'assessment' && (
+          <AssessmentWizard
+            domains={domains}
+            questions={questions}
+            answers={answers}
+            currentDomainId={currentDomainId}
+            onSelectDomain={setCurrentDomainId}
+            onAnswer={handleAnswer}
+            onSubmitAssessment={handleSubmitAssessment}
+            isSubmitting={isSubmitting}
+          />
+        )}
+
+        {step === 'result' && (
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-4xl px-4 py-20 text-center text-sm font-medium text-slate-500">
+                กำลังจัดทำรายงานสรุปผลและกราฟ Radar Chart...
+              </div>
+            }
+          >
+            <ResultDashboard
+              submissionId={submissionId}
+              submittedAt={submittedAt}
+              demographics={demographics}
+              results={results}
+              sheetSyncStatus={sheetSyncStatus}
+              onRetrySync={() => sendPayloadToSheet(submissionId)}
+              onBackToEdit={() => {
+                setStep('assessment');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onReset={handleReset}
+            />
+          </Suspense>
+        )}
+      </div>
+
+      {/* Bottom Ad Banner (Extra bottom clearance on mobile during assessment to avoid fixed nav overlap) */}
+      <div className={step === 'assessment' ? 'pb-20 lg:pb-0' : ''}>
+        <AdBanner slot="bottom" />
+      </div>
     </div>
   );
 }

@@ -108,7 +108,7 @@ export default function AssessmentWizard({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
+    <div className="mx-auto max-w-7xl px-3 pb-6 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
       {/* Mobile horizontal domain selector + quick jump */}
       <div className="mb-4 space-y-2.5 lg:hidden">
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
