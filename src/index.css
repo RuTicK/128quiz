@@ -47,10 +47,13 @@
 /* Print / Export PDF Styling */
 @media print {
   @page {
-    size: A4;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm;
   }
+  html,
   body {
+    width: 100% !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
     -webkit-print-color-adjust: exact !important;

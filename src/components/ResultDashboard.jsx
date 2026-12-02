@@ -101,7 +101,7 @@ export default function ResultDashboard({
   const displayedGaps = showAllGaps ? unpassedMandatory : unpassedMandatory.slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:space-y-4 print:px-0 print:py-0">
       {/* Top Action Bar (hidden when printing) */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between no-print">
         <button
@@ -195,12 +195,12 @@ export default function ResultDashboard({
         </div>
 
         {/* Demographics Summary Pills */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2">
           <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
             <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ประเภทธุรกิจ</div>
-              <div className="truncate text-xs font-bold text-slate-800">
+              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.businessType}
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function ResultDashboard({
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ขนาดองค์กร</div>
-              <div className="truncate text-xs font-bold text-slate-800">
+              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.orgSize}
               </div>
             </div>
@@ -218,7 +218,7 @@ export default function ResultDashboard({
             <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ระดับตำแหน่ง</div>
-              <div className="truncate text-xs font-bold text-slate-800">
+              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.jobLevel}
               </div>
             </div>
@@ -227,7 +227,7 @@ export default function ResultDashboard({
             <Network className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ฝ่าย / สายงาน</div>
-              <div className="truncate text-xs font-bold text-slate-800">
+              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.department}
               </div>
             </div>
@@ -418,7 +418,7 @@ export default function ResultDashboard({
                   className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50/70 px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-slate-900">
+                    <div className="truncate text-xs font-bold text-slate-900 print:whitespace-normal print:overflow-visible">
                       ด้าน {d.id}: {d.nameTh}
                     </div>
                     <div className="text-[11px] text-slate-500">{d.nameEn}</div>
@@ -444,7 +444,7 @@ export default function ResultDashboard({
                   className="flex items-center justify-between gap-2 rounded-xl bg-rose-50/70 px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-slate-900">
+                    <div className="truncate text-xs font-bold text-slate-900 print:whitespace-normal print:overflow-visible">
                       ด้าน {d.id}: {d.nameTh}
                     </div>
                     <div className="text-[11px] text-rose-700">
@@ -464,7 +464,7 @@ export default function ResultDashboard({
       </div>
 
       {/* 10-Domain Detailed Breakdown (Mobile Cards + Desktop/Print Table) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 print-break-inside-avoid">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 print:p-4 print-break-inside-avoid">
         <h3 className="text-base font-bold text-slate-900">
           สรุปคะแนนและสถานะแยกตาม 10 ด้าน
         </h3>
@@ -535,18 +535,30 @@ export default function ResultDashboard({
           })}
         </div>
 
-        {/* Desktop & Print Table */}
-        <div className="mt-4 hidden overflow-x-auto md:block print:block">
-          <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+        {/* Desktop & Print Table (No horizontal overflow in PDF) */}
+        <div className="mt-4 hidden overflow-x-auto md:block print:block print:overflow-visible">
+          <table className="w-full min-w-[680px] border-collapse text-left text-xs print:min-w-0 print:table-fixed print:text-[11px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <th className="rounded-tl-lg px-3 py-2.5 font-bold">ด้าน</th>
-                <th className="px-2 py-2.5 text-center font-bold">ครบถ้วน</th>
-                <th className="px-2 py-2.5 text-center font-bold">บางส่วน</th>
-                <th className="px-2 py-2.5 text-center font-bold">ยังไม่ปฏิบัติ</th>
-                <th className="px-2 py-2.5 text-center font-bold">N/A</th>
-                <th className="px-2 py-2.5 text-center font-bold">ข้อกฎหมายไม่ผ่าน</th>
-                <th className="w-40 rounded-tr-lg px-3 py-2.5 text-right font-bold">
+                <th className="rounded-tl-lg px-3 py-2.5 font-bold print:w-[34%] print:px-2 print:py-2">
+                  ด้าน
+                </th>
+                <th className="px-2 py-2.5 text-center font-bold print:w-[8%] print:px-1 print:py-2">
+                  ครบถ้วน
+                </th>
+                <th className="px-2 py-2.5 text-center font-bold print:w-[8%] print:px-1 print:py-2">
+                  บางส่วน
+                </th>
+                <th className="px-2 py-2.5 text-center font-bold print:w-[10%] print:px-1 print:py-2">
+                  ยังไม่ปฏิบัติ
+                </th>
+                <th className="px-2 py-2.5 text-center font-bold print:w-[6%] print:px-1 print:py-2">
+                  N/A
+                </th>
+                <th className="px-2 py-2.5 text-center font-bold print:w-[14%] print:px-1 print:py-2">
+                  ข้อกฎหมายไม่ผ่าน
+                </th>
+                <th className="w-40 rounded-tr-lg px-3 py-2.5 text-right font-bold print:w-[20%] print:px-2 print:py-2">
                   ร้อยละคะแนน
                 </th>
               </tr>
@@ -564,42 +576,46 @@ export default function ResultDashboard({
                     : 'bg-rose-500';
                 return (
                   <tr key={d.id} className="hover:bg-slate-50/70">
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 print:px-2 print:py-2">
                       <div className="font-bold text-slate-900">
                         {d.id}. {d.nameTh}
                       </div>
-                      <div className="text-[11px] text-slate-500">{d.nameEn}</div>
+                      <div className="text-[11px] text-slate-500 print:text-[10px]">
+                        {d.nameEn}
+                      </div>
                     </td>
-                    <td className="px-2 py-3 text-center font-semibold text-emerald-700">
+                    <td className="px-2 py-3 text-center font-semibold text-emerald-700 print:px-1 print:py-2">
                       {d.conformity}
                     </td>
-                    <td className="px-2 py-3 text-center font-semibold text-amber-600">
+                    <td className="px-2 py-3 text-center font-semibold text-amber-600 print:px-1 print:py-2">
                       {d.partial}
                     </td>
-                    <td className="px-2 py-3 text-center font-semibold text-rose-600">
+                    <td className="px-2 py-3 text-center font-semibold text-rose-600 print:px-1 print:py-2">
                       {d.nonConformity}
                     </td>
-                    <td className="px-2 py-3 text-center text-slate-500">{d.na}</td>
-                    <td className="px-2 py-3 text-center">
+                    <td className="px-2 py-3 text-center text-slate-500 print:px-1 print:py-2">
+                      {d.na}
+                    </td>
+                    <td className="px-2 py-3 text-center print:px-1 print:py-2">
                       {d.mandatoryUnpassed === 0 ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                          <CheckCircle2 className="h-3 w-3" /> ผ่านครบ
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 print:px-1.5 print:text-[10px]">
+                          <CheckCircle2 className="h-3 w-3 shrink-0" /> ผ่านครบ
                         </span>
                       ) : (
-                        <span className="inline-flex rounded-full bg-rose-50 px-2 py-0.5 font-bold text-rose-700">
+                        <span className="inline-flex whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 font-bold text-rose-700 print:px-1.5 print:text-[10px]">
                           {d.mandatoryUnpassed} ข้อ
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center justify-end gap-2">
-                        <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-100">
+                    <td className="px-3 py-3 print:px-2 print:py-2">
+                      <div className="flex items-center justify-end gap-2 print:gap-1.5">
+                        <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-100 print:w-12">
                           <div
                             className={`h-full rounded-full ${barColor}`}
                             style={{ width: `${Math.min(100, pct)}%` }}
                           />
                         </div>
-                        <span className="w-12 text-right font-bold text-slate-900">
+                        <span className="w-12 shrink-0 text-right font-bold text-slate-900 print:w-11">
                           {d.percentage !== null ? `${d.percentage}%` : 'N/A'}
                         </span>
                       </div>
