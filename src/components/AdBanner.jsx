@@ -16,9 +16,9 @@ const VARIANT_CLASSES = {
     placeholder: 'min-h-[84px] sm:min-h-[110px]',
   },
   pdf: {
-    wrapper: 'w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 print:p-4',
+    wrapper: 'w-full print-break-inside-avoid',
     inner: 'w-full',
-    img: 'mx-auto h-auto w-full rounded-xl border border-slate-200/80 object-contain print:max-h-[125px]',
+    img: 'mx-auto h-auto max-h-[150px] sm:max-h-[180px] w-full rounded-2xl border border-slate-200 object-contain print:max-h-[145px] print:rounded-xl',
     placeholder: 'min-h-[96px] sm:min-h-[120px]',
   },
 };
@@ -120,27 +120,22 @@ export default function AdBanner({ slot = 'top', className = '' }) {
     );
   }
 
-  // Static stack for PDF report (all banners visible cleanly in PDF & Result page)
+  // Static single banner for PDF report
   if (slot === 'pdf') {
+    const pdfItem = items[0];
     return (
-      <aside aria-label={config.alt || 'PDF Banners'} className={`${styles.wrapper} ${className}`}>
+      <aside aria-label={config.alt || 'PDF Banner'} className={`${styles.wrapper} ${className}`}>
         <div className={styles.inner}>
           {config.sectionTitle && (
-            <h3 className="mb-3 text-sm font-bold text-slate-800 sm:text-base">
+            <h3 className="mb-2.5 text-sm font-bold text-slate-800 sm:text-base">
               {config.sectionTitle}
             </h3>
           )}
-          <div className="space-y-3 print:space-y-2.5">
-            {items.map((item, idx) => (
-              <div key={item.id || idx} className="print-break-inside-avoid">
-                <BannerItem
-                  item={item}
-                  imgClass={styles.img}
-                  badgeText={config.badgeText}
-                />
-              </div>
-            ))}
-          </div>
+          <BannerItem
+            item={pdfItem}
+            imgClass={styles.img}
+            badgeText={config.badgeText}
+          />
         </div>
       </aside>
     );

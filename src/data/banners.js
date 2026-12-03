@@ -71,19 +71,14 @@ export const BANNERS = {
     ],
   },
 
-  // 3. แบนเนอร์ภายในรายงานผลและไฟล์ PDF (แสดงครบทั้งหมดในหน้าสรุปผลและไฟล์ PDF)
+  // 3. แบนเนอร์ภายในรายงานผลและไฟล์ PDF (แสดง 1 แบนเนอร์เพื่อความกระชับในไฟล์ PDF)
+  // สามารถเปลี่ยนเป็น BASE_BANNERS.dpoInAction / eLearning / inHouse / audit ได้ตามต้องการ
   pdf: {
     enabled: true,
     showPlaceholder: false,
     badgeText: '',
-    sectionTitle: 'หลักสูตรและบริการแนะนำสำหรับองค์กร',
+    sectionTitle: '',
     alt: 'แบนเนอร์หลักสูตรและบริการ PDPA ในรายงานผล PDF',
-    items: [
-      BASE_BANNERS.dpac,
-      BASE_BANNERS.dpoInAction,
-      BASE_BANNERS.eLearning,
-      BASE_BANNERS.inHouse,
-      BASE_BANNERS.audit,
-    ],
+    items: [BASE_BANNERS.dpac],
   },
 };
