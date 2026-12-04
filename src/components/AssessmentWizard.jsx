@@ -108,7 +108,7 @@ export default function AssessmentWizard({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 pb-6 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
+    <div className="mx-auto max-w-7xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
       {/* Mobile horizontal domain selector + quick jump */}
       <div className="mb-4 space-y-2.5 lg:hidden">
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
@@ -182,7 +182,7 @@ export default function AssessmentWizard({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Desktop Left Sidebar: 10-Domain Stepper */}
-        <aside className="hidden lg:sticky lg:top-20 lg:col-span-3 lg:block">
+        <aside className="hidden lg:sticky lg:top-[calc(min(10.42vw,200px)+76px)] lg:col-span-3 lg:block lg:max-h-[calc(100vh-min(10.42vw,200px)-92px)] lg:overflow-y-auto thin-scrollbar">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
               <div>

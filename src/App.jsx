@@ -163,16 +163,17 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      {/* Top Ad Banner */}
-      <AdBanner slot="top" />
-
-      <Header
-        step={step}
-        totalAnswered={results.totalAnswered}
-        totalQuestions={results.totalQuestions}
-        onReset={handleReset}
-        onGoHome={() => setStep('welcome')}
-      />
+      {/* Sticky Top Banner (1920x200) + Header */}
+      <div className="sticky top-0 z-40 shadow-sm no-print">
+        <AdBanner slot="top" />
+        <Header
+          step={step}
+          totalAnswered={results.totalAnswered}
+          totalQuestions={results.totalQuestions}
+          onReset={handleReset}
+          onGoHome={() => setStep('welcome')}
+        />
+      </div>
 
       <div className="flex-1">
         {step === 'welcome' && (
@@ -225,11 +226,6 @@ export default function App() {
             />
           </Suspense>
         )}
-      </div>
-
-      {/* Bottom Ad Banner (Extra bottom clearance on mobile during assessment to avoid fixed nav overlap) */}
-      <div className={step === 'assessment' ? 'pb-20 lg:pb-0' : ''}>
-        <AdBanner slot="bottom" />
       </div>
     </div>
   );
