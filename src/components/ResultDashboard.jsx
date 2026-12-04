@@ -215,20 +215,20 @@ export default function ResultDashboard({
             </div>
           </div>
           <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
-            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-            <div className="min-w-0">
-              <div className="text-[11px] font-medium text-slate-500">ระดับตำแหน่ง</div>
-              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
-                {demographics.jobLevel}
-              </div>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
             <Network className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ฝ่าย / สายงาน</div>
               <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.department}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
+            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium text-slate-500">ระดับตำแหน่ง</div>
+              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+                {demographics.jobLevel}
               </div>
             </div>
           </div>

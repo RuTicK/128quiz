@@ -16,11 +16,14 @@ import {
 } from 'lucide-react';
 import {
   BUSINESS_TYPES,
+  BUSINESS_TYPE_GROUPS,
   ORG_SIZES,
   JOB_LEVELS,
   DEPARTMENTS,
 } from '../data/demographics';
 import { formatThaiDateTime } from '../utils/storage';
+
+const VALID_ORG_SIZE_VALUES = new Set(ORG_SIZES.map((item) => item.value));
 
 export default function WelcomeScreen({
   initialDemographics,
@@ -34,10 +37,18 @@ export default function WelcomeScreen({
   onClearSaved,
 }) {
   const [form, setForm] = useState({
-    businessType: initialDemographics?.businessType || '',
-    orgSize: initialDemographics?.orgSize || '',
-    jobLevel: initialDemographics?.jobLevel || '',
-    department: initialDemographics?.department || '',
+    businessType: BUSINESS_TYPES.includes(initialDemographics?.businessType)
+      ? initialDemographics.businessType
+      : '',
+    orgSize: VALID_ORG_SIZE_VALUES.has(initialDemographics?.orgSize)
+      ? initialDemographics.orgSize
+      : '',
+    department: DEPARTMENTS.includes(initialDemographics?.department)
+      ? initialDemographics.department
+      : '',
+    jobLevel: JOB_LEVELS.includes(initialDemographics?.jobLevel)
+      ? initialDemographics.jobLevel
+      : '',
   });
   const [touched, setTouched] = useState(false);
 
@@ -141,14 +152,14 @@ export default function WelcomeScreen({
             </div>
 
             <div className="space-y-4">
-              {/* Business Type */}
+              {/* Business Type (PDPC Criteria) */}
               <div>
                 <label
                   htmlFor="businessType"
                   className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
                 >
                   <Building2 className="h-4 w-4 text-brand-600" />
-                  ประเภทธุรกิจ / อุตสาหกรรม <span className="text-rose-500">*</span>
+                  ประเภทธุรกิจ / กิจการ (ตามเกณฑ์ สคส.) <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="businessType"
@@ -160,26 +171,30 @@ export default function WelcomeScreen({
                       : 'border-slate-300 focus:border-brand-500'
                   }`}
                 >
-                  <option value="">-- เลือกประเภทธุรกิจ --</option>
-                  {BUSINESS_TYPES.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
+                  <option value="">-- เลือกประเภทธุรกิจตามเกณฑ์ สคส. --</option>
+                  {BUSINESS_TYPE_GROUPS.map((group) => (
+                    <optgroup key={group.groupLabel} label={group.groupLabel}>
+                      {group.items.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 {touched && !form.businessType && (
-                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกประเภทธุรกิจ</p>
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกประเภทธุรกิจ / กิจการ</p>
                 )}
               </div>
 
-              {/* Organization Size */}
+              {/* Organization Size (Revenue-based per PDPC / SME Ministerial Regulation) */}
               <div>
                 <label
                   htmlFor="orgSize"
                   className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
                 >
                   <Users className="h-4 w-4 text-brand-600" />
-                  ขนาดองค์กร <span className="text-rose-500">*</span>
+                  ขนาดองค์กร (เกณฑ์รายได้ต่อปีตาม สคส.) <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="orgSize"
@@ -191,50 +206,22 @@ export default function WelcomeScreen({
                       : 'border-slate-300 focus:border-brand-500'
                   }`}
                 >
-                  <option value="">-- เลือกขนาดองค์กร --</option>
+                  <option value="">-- เลือกขนาดองค์กรตามรายได้ต่อปี --</option>
                   {ORG_SIZES.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
                   ))}
                 </select>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  อ้างอิงเกณฑ์รายได้ตามประกาศ สคส. และกฎกระทรวง SMEs พ.ศ. 2562
+                </p>
                 {touched && !form.orgSize && (
                   <p className="mt-1 text-xs text-rose-600">กรุณาเลือกขนาดองค์กร</p>
                 )}
               </div>
 
-              {/* Job Level */}
-              <div>
-                <label
-                  htmlFor="jobLevel"
-                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
-                >
-                  <Briefcase className="h-4 w-4 text-brand-600" />
-                  ระดับตำแหน่งงาน <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  id="jobLevel"
-                  value={form.jobLevel}
-                  onChange={(e) => setForm({ ...form, jobLevel: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
-                    touched && !form.jobLevel
-                      ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-slate-300 focus:border-brand-500'
-                  }`}
-                >
-                  <option value="">-- เลือกระดับตำแหน่ง --</option>
-                  {JOB_LEVELS.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-                {touched && !form.jobLevel && (
-                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกระดับตำแหน่ง</p>
-                )}
-              </div>
-
-              {/* Department */}
+              {/* Department (Top of Job/Dept pair) */}
               <div>
                 <label
                   htmlFor="department"
@@ -262,6 +249,37 @@ export default function WelcomeScreen({
                 </select>
                 {touched && !form.department && (
                   <p className="mt-1 text-xs text-rose-600">กรุณาเลือกฝ่ายหรือสายงาน</p>
+                )}
+              </div>
+
+              {/* Job Level (Bottom of Job/Dept pair) */}
+              <div>
+                <label
+                  htmlFor="jobLevel"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Briefcase className="h-4 w-4 text-brand-600" />
+                  ระดับตำแหน่งงาน <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="jobLevel"
+                  value={form.jobLevel}
+                  onChange={(e) => setForm({ ...form, jobLevel: e.target.value })}
+                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                    touched && !form.jobLevel
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกระดับตำแหน่ง --</option>
+                  {JOB_LEVELS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {touched && !form.jobLevel && (
+                  <p className="mt-1 text-xs text-rose-600">กรุณาเลือกระดับตำแหน่ง</p>
                 )}
               </div>
             </div>
