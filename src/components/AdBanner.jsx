@@ -4,32 +4,35 @@ import { BANNERS } from '../data/banners';
 
 const VARIANT_CLASSES = {
   top: {
-    wrapper: 'w-full border-b border-slate-200/80 bg-white/95 no-print',
-    inner: 'mx-auto max-w-5xl px-3 py-2 sm:px-6 lg:px-8',
-    img: 'mx-auto h-auto max-h-[96px] sm:max-h-[135px] w-full rounded-xl object-contain',
-    placeholder: 'min-h-[68px] sm:min-h-[88px]',
+    wrapper: 'w-full bg-white no-print',
+    inner: 'w-full',
+    imgFrame: 'bg-slate-50',
+    img: 'block h-auto max-h-[110px] sm:max-h-[140px] w-full object-cover',
+    placeholder: 'min-h-[76px] sm:min-h-[104px] rounded-none border-x-0 border-y-2',
   },
   bottom: {
-    wrapper: 'w-full border-t border-slate-200/80 bg-white no-print',
-    inner: 'mx-auto max-w-5xl px-3 py-3 sm:px-6 sm:py-4 lg:px-8',
-    img: 'mx-auto h-auto max-h-[110px] sm:max-h-[150px] w-full rounded-xl object-contain',
-    placeholder: 'min-h-[84px] sm:min-h-[110px]',
+    wrapper: 'w-full bg-white no-print',
+    inner: 'w-full',
+    imgFrame: 'bg-slate-50',
+    img: 'block h-auto max-h-[120px] sm:max-h-[160px] w-full object-cover',
+    placeholder: 'min-h-[90px] sm:min-h-[120px] rounded-none border-x-0 border-y-2',
   },
   pdf: {
     wrapper: 'w-full print-break-inside-avoid',
     inner: 'w-full',
+    imgFrame: 'rounded-2xl bg-slate-50',
     img: 'mx-auto h-auto max-h-[150px] sm:max-h-[180px] w-full rounded-2xl border border-slate-200 object-contain print:max-h-[145px] print:rounded-xl',
-    placeholder: 'min-h-[96px] sm:min-h-[120px]',
+    placeholder: 'min-h-[96px] sm:min-h-[120px] rounded-2xl border-2',
   },
 };
 
-function BannerItem({ item, imgClass, badgeText, eager = false }) {
+function BannerItem({ item, frameClass, imgClass, badgeText, eager = false }) {
   const desktopSrc = item.imageUrl?.trim();
   const mobileSrc = item.mobileImageUrl?.trim() || desktopSrc;
   const hasLink = Boolean(item.linkUrl?.trim());
 
   const imageNode = (
-    <div className="relative overflow-hidden rounded-xl bg-slate-50">
+    <div className={`relative overflow-hidden ${frameClass}`}>
       <picture>
         {mobileSrc !== desktopSrc && (
           <source media="(max-width: 639px)" srcSet={mobileSrc} />
@@ -105,7 +108,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
       <aside aria-label={config.alt || `Ad banner ${slot}`} className={`${styles.wrapper} ${className}`}>
         <div className={styles.inner}>
           <div
-            className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/90 px-4 py-3 text-center sm:flex-row sm:gap-3 ${styles.placeholder}`}
+            className={`flex w-full flex-col items-center justify-center gap-1 border-dashed border-slate-300 bg-slate-50/90 px-4 py-3 text-center transition hover:border-brand-300 hover:bg-brand-50/30 sm:flex-row sm:gap-3 ${styles.placeholder}`}
           >
             <div className="flex items-center gap-2 text-xs font-bold text-slate-600 sm:text-sm">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
@@ -133,6 +136,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
           )}
           <BannerItem
             item={pdfItem}
+            frameClass={styles.imgFrame}
             imgClass={styles.img}
             badgeText={config.badgeText}
           />
@@ -156,6 +160,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
         <div className="group relative">
           <BannerItem
             item={activeItem}
+            frameClass={styles.imgFrame}
             imgClass={styles.img}
             badgeText={config.badgeText}
             eager={slot === 'top'}
