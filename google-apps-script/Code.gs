@@ -39,7 +39,8 @@ var HEADERS = [
   'Score_D8',
   'Score_D9',
   'Score_D10',
-  'Raw_Answers_JSON'
+  'Raw_Answers_JSON',
+  'TSIC_Category'
 ];
 
 /**
@@ -100,6 +101,14 @@ function doPost(e) {
       setupSheets();
       sheet = ss.getSheetByName(SUBMISSIONS_SHEET_NAME);
     }
+    // เพิ่มหัวคอลัมน์ TSIC_Category อัตโนมัติสำหรับชีตเดิมที่สร้างไว้ก่อนหน้า
+    if (sheet.getLastRow() >= 1 && !sheet.getRange(1, 24).getValue()) {
+      sheet.getRange(1, 24)
+        .setValue('TSIC_Category')
+        .setFontWeight('bold')
+        .setBackground('#1e3a8a')
+        .setFontColor('#ffffff');
+    }
 
     var rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     var data = JSON.parse(rawBody);
@@ -131,7 +140,8 @@ function doPost(e) {
       parsePercentageToDecimal_(domainScores['8']),
       parsePercentageToDecimal_(domainScores['9']),
       parsePercentageToDecimal_(domainScores['10']),
-      JSON.stringify(data.rawAnswers || {})
+      JSON.stringify(data.rawAnswers || {}),
+      data.tsicCategory || ''
     ]);
 
     // จัดรูปแบบคอลัมน์ % ให้แสดงเป็นเปอร์เซ็นต์สวยงาม

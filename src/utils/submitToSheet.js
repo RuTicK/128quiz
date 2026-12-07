@@ -19,6 +19,7 @@ export function buildSubmissionPayload({ submissionId, demographics, results, an
     submissionId,
     submittedAt: new Date().toISOString(),
     businessType: demographics.businessType,
+    tsicCategory: demographics.tsicCategory || '',
     orgSize: demographics.orgSize,
     jobLevel: demographics.jobLevel,
     department: demographics.department,

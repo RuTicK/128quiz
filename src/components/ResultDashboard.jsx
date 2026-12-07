@@ -25,6 +25,7 @@ import {
   ChevronUp,
   ShieldCheck,
   Building2,
+  Layers,
   Users,
   Briefcase,
   Network,
@@ -194,16 +195,31 @@ export default function ResultDashboard({
         </div>
 
         {/* Demographics Summary Pills */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2">
           <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
             <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
-              <div className="text-[11px] font-medium text-slate-500">ประเภทธุรกิจ</div>
+              <div className="text-[11px] font-medium text-slate-500">
+                ประเภทธุรกิจ / กิจการ (สคส.)
+              </div>
               <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
                 {demographics.businessType}
               </div>
             </div>
           </div>
+          {demographics.tsicCategory && (
+            <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
+              <Layers className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-slate-500">
+                  ประเภทอุตสาหกรรม (TSIC)
+                </div>
+                <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+                  {demographics.tsicCategory}
+                </div>
+              </div>
+            </div>
+          )}
           <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">

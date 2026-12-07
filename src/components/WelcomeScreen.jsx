@@ -17,6 +17,7 @@ import {
 import {
   BUSINESS_TYPES,
   BUSINESS_TYPE_GROUPS,
+  TSIC_CATEGORIES,
   ORG_SIZES,
   JOB_LEVELS,
   DEPARTMENTS,
@@ -40,6 +41,9 @@ export default function WelcomeScreen({
     businessType: BUSINESS_TYPES.includes(initialDemographics?.businessType)
       ? initialDemographics.businessType
       : '',
+    tsicCategory: TSIC_CATEGORIES.includes(initialDemographics?.tsicCategory)
+      ? initialDemographics.tsicCategory
+      : '',
     orgSize: VALID_ORG_SIZE_VALUES.has(initialDemographics?.orgSize)
       ? initialDemographics.orgSize
       : '',
@@ -53,7 +57,11 @@ export default function WelcomeScreen({
   const [touched, setTouched] = useState(false);
 
   const isValid =
-    form.businessType && form.orgSize && form.jobLevel && form.department;
+    form.businessType &&
+    form.tsicCategory &&
+    form.orgSize &&
+    form.jobLevel &&
+    form.department;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -184,6 +192,42 @@ export default function WelcomeScreen({
                 </select>
                 {touched && !form.businessType && (
                   <p className="mt-1 text-xs text-rose-600">กรุณาเลือกประเภทธุรกิจ / กิจการ</p>
+                )}
+              </div>
+
+              {/* TSIC Industry Classification */}
+              <div>
+                <label
+                  htmlFor="tsicCategory"
+                  className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+                >
+                  <Layers className="h-4 w-4 text-brand-600" />
+                  ประเภทธุรกิจ / อุตสาหกรรม (ตามมาตรฐาน TSIC) <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  id="tsicCategory"
+                  value={form.tsicCategory}
+                  onChange={(e) => setForm({ ...form, tsicCategory: e.target.value })}
+                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                    touched && !form.tsicCategory
+                      ? 'border-rose-400 focus:border-rose-500'
+                      : 'border-slate-300 focus:border-brand-500'
+                  }`}
+                >
+                  <option value="">-- เลือกหมวดอุตสาหกรรมตามมาตรฐาน TSIC --</option>
+                  {TSIC_CATEGORIES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  การจัดประเภทมาตรฐานอุตสาหกรรมประเทศไทย (TSIC 2009 หมวด A–U)
+                </p>
+                {touched && !form.tsicCategory && (
+                  <p className="mt-1 text-xs text-rose-600">
+                    กรุณาเลือกประเภทธุรกิจตามมาตรฐาน TSIC
+                  </p>
                 )}
               </div>
 

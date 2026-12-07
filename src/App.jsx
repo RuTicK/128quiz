@@ -31,6 +31,7 @@ export default function App() {
     () =>
       initialSaved?.demographics || {
         businessType: '',
+        tsicCategory: '',
         orgSize: '',
         jobLevel: '',
         department: '',
@@ -138,6 +139,7 @@ export default function App() {
     setAnswers({});
     setDemographics({
       businessType: '',
+      tsicCategory: '',
       orgSize: '',
       jobLevel: '',
       department: '',
