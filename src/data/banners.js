@@ -1,20 +1,19 @@
 /**
  * การตั้งค่า Banner โฆษณาด้านบนสุดแบบ Slider (Sticky ติดตามหน้าจอ, ขนาด 1920 × 200 px)
  *
- * วิธีเพิ่มสไลด์แบนเนอร์เพิ่มเติม:
+ * วิธีเพิ่ม/แก้ไขสไลด์แบนเนอร์:
  * 1. นำไฟล์รูปภาพขนาด 1920 × 200 px ไปวางในโฟลเดอร์ `public/banners/`
- * 2. เพิ่มรายการใหม่เข้าไปใน array `items` ด้านล่าง (รองรับไม่จำกัดจำนวนสไลด์)
- *    - `imageUrl`: พาธไฟล์ เช่น encodeURI('./banners/banner-2.png')
+ * 2. เพิ่มหรือแก้ไขรายการใน array `items` ด้านล่าง
+ *    - `imageUrl`: พาธไฟล์ เช่น encodeURI('./banners/ชื่อไฟล์.png')
  *    - `linkUrl`: (ไม่บังคับ) ลิงก์ปลายทางเมื่อคลิกแบนเนอร์
  *    - `bgColor`: (ไม่บังคับ) สีพื้นหลังด้านข้างสำหรับหน้าจอกว้างกว่า 1920px
- * 3. เมื่อมีตั้งแต่ 2 รูปขึ้นไป ระบบจะทำงานเป็น Slider เลื่อนอัตโนมัติ พร้อมปุ่มลูกศร จุดบอกตำแหน่ง และการปัดซ้าย-ขวาบนมือถือทันที
  */
 
 export const BANNERS = {
   top: {
     enabled: true,
-    autoPlayMs: 5000, // ความเร็วการเลื่อนอัตโนมัติ (มิลลิวินาที เช่น 5000 = 5 วินาที)
-    bgColor: '#043e74', // สีพื้นหลังเริ่มต้น
+    autoPlayMs: 5000,
+    bgColor: '#043e74',
     width: 1920,
     height: 200,
     alt: 'แบนเนอร์หลักสูตรและบริการ PDPA',
@@ -26,14 +25,27 @@ export const BANNERS = {
         bgColor: '#043e74',
         alt: 'หลักสูตร DPO In Action พาลงมือทำจริงแบบ Step-by-Step ทั้ง ROPA และ DPIA',
       },
-      // ตัวอย่างการเพิ่มสไลด์ที่ 2 (เอาคอมเมนต์ออกเมื่อใส่ไฟล์ลงใน public/banners/ แล้ว):
-      // {
-      //   id: 'banner-2',
-      //   imageUrl: encodeURI('./banners/ชื่อไฟล์รูปที่2.png'),
-      //   linkUrl: 'https://your-link.com',
-      //   bgColor: '#043e74',
-      //   alt: 'คำอธิบายแบนเนอร์ที่ 2',
-      // },
+      {
+        id: 'pdpa-in-action',
+        imageUrl: encodeURI('./banners/pdpa in action.png'),
+        linkUrl: '',
+        bgColor: '#5c95bc',
+        alt: 'หลักสูตร PDPA In Action เรียนการเซ็ตระบบ PDPA ทั้งองค์กร ตั้งแต่ Workflow, Consent จนถึง Compliance Checklist',
+      },
+      {
+        id: 'pdpa-audit',
+        imageUrl: encodeURI('./banners/Audit.png'),
+        linkUrl: '',
+        bgColor: '#0b1e69',
+        alt: 'บริการ PDPA Audit ตรวจสอบระบบ PDPA ครบวงจร ตั้งแต่นโยบาย เอกสาร ไปจนถึงกระบวนการทำงานจริง',
+      },
+      {
+        id: 'banner-ads-website',
+        imageUrl: encodeURI('./banners/Banner Ads - Website (1920 x 120 px).png'),
+        linkUrl: '',
+        bgColor: '#4ba3c1',
+        alt: 'แบนเนอร์โฆษณาประชาสัมพันธ์',
+      },
     ],
   },
 };
