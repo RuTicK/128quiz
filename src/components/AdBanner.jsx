@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BANNERS } from '../data/banners';
 
-function BannerItem({ item, width, height, eager = true }) {
+function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
   const desktopSrc = item.imageUrl?.trim();
   const mobileSrc = item.mobileImageUrl?.trim() || desktopSrc;
   const hasLink = Boolean(item.linkUrl?.trim());
+  const slideBg = item.bgColor || defaultBgColor || '#043e74';
 
   const imageNode = (
     <picture className="block w-full">
@@ -18,22 +19,30 @@ function BannerItem({ item, width, height, eager = true }) {
         width={width}
         height={height}
         loading={eager ? 'eager' : 'lazy'}
-        className="mx-auto block h-auto max-h-[200px] w-full max-w-[1920px] object-contain"
+        draggable={false}
+        className="mx-auto block h-auto max-h-[200px] w-full max-w-[1920px] select-none object-contain"
       />
     </picture>
   );
 
-  if (!hasLink) return imageNode;
-
   return (
-    <a
-      href={item.linkUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block w-full focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
+    <div
+      style={{ backgroundColor: slideBg }}
+      className="w-full shrink-0"
     >
-      {imageNode}
-    </a>
+      {hasLink ? (
+        <a
+          href={item.linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
+        >
+          {imageNode}
+        </a>
+      ) : (
+        imageNode
+      )}
+    </div>
   );
 }
 
@@ -45,6 +54,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef(null);
 
   const count = items.length;
   const autoPlayMs = config?.autoPlayMs || 5000;
@@ -60,45 +70,96 @@ export default function AdBanner({ slot = 'top', className = '' }) {
   if (!config || !config.enabled || count === 0) return null;
 
   const safeIndex = activeIndex % count;
-  const activeItem = items[safeIndex];
+
+  const goPrev = () => setActiveIndex((prev) => (prev - 1 + count) % count);
+  const goNext = () => setActiveIndex((prev) => (prev + 1) % count);
+
+  const handleTouchStart = (e) => {
+    if (count <= 1) return;
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+    setIsPaused(true);
+  };
+
+  const handleTouchEnd = (e) => {
+    if (count <= 1 || touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) goNext();
+      else goPrev();
+    }
+    touchStartX.current = null;
+    setIsPaused(false);
+  };
 
   return (
     <aside
-      aria-label={config.alt || 'Top Banner'}
+      aria-label={config.alt || 'Top Banner Slider'}
+      aria-roledescription={count > 1 ? 'carousel' : undefined}
       style={{ backgroundColor: config.bgColor || '#043e74' }}
-      className={`w-full overflow-hidden no-print ${className}`}
+      className={`group relative w-full overflow-hidden no-print ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
-      <div className="group relative w-full">
-        <BannerItem
-          item={activeItem}
-          width={config.width || 1920}
-          height={config.height || 200}
-          eager
-        />
-
-        {count > 1 && (
-          <>
-            <button
-              type="button"
-              aria-label="แบนเนอร์ก่อนหน้า"
-              onClick={() => setActiveIndex((prev) => (prev - 1 + count) % count)}
-              className="absolute left-2 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-white sm:flex sm:opacity-0 sm:group-hover:opacity-100"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="แบนเนอร์ถัดไป"
-              onClick={() => setActiveIndex((prev) => (prev + 1) % count)}
-              className="absolute right-2 top-1/2 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-sm ring-1 ring-slate-200/80 transition hover:bg-white sm:flex sm:opacity-0 sm:group-hover:opacity-100"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </>
-        )}
+      {/* Horizontal Sliding Track */}
+      <div
+        className="flex w-full transition-transform duration-500 ease-out"
+        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+      >
+        {items.map((item, idx) => (
+          <BannerSlide
+            key={item.id || idx}
+            item={item}
+            defaultBgColor={config.bgColor}
+            width={config.width || 1920}
+            height={config.height || 200}
+            eager={idx === 0}
+          />
+        ))}
       </div>
+
+      {/* Slider Controls (shown automatically when 2+ banners are configured) */}
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="แบนเนอร์ก่อนหน้า"
+            onClick={goPrev}
+            className="absolute left-2 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md ring-1 ring-slate-200/80 transition hover:bg-white sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="แบนเนอร์ถัดไป"
+            onClick={goNext}
+            className="absolute right-2 top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md ring-1 ring-slate-200/80 transition hover:bg-white sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
+            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-slate-950/35 px-2.5 py-1 backdrop-blur-sm">
+              {items.map((item, idx) => (
+                <button
+                  key={item.id || idx}
+                  type="button"
+                  aria-label={`ไปยังแบนเนอร์ที่ ${idx + 1}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === safeIndex
+                      ? 'w-5 bg-white'
+                      : 'w-1.5 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </aside>
   );
 }
