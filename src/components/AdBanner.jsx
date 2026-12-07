@@ -59,18 +59,20 @@ export default function AdBanner({ slot = 'top', className = '' }) {
   const count = items.length;
   const autoPlayMs = config?.autoPlayMs || 5000;
 
+  const isPdfSlot = slot.startsWith('pdf');
+
   useEffect(() => {
-    if (slot === 'pdf' || count <= 1 || isPaused) return undefined;
+    if (isPdfSlot || count <= 1 || isPaused) return undefined;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
     }, autoPlayMs);
     return () => window.clearInterval(timer);
-  }, [slot, count, isPaused, autoPlayMs]);
+  }, [isPdfSlot, count, isPaused, autoPlayMs]);
 
   if (!config || !config.enabled || count === 0) return null;
 
-  // Static single banner for Result page & downloadable PDF
-  if (slot === 'pdf') {
+  // Static single banner for Result page & downloadable PDF (pdfTop / pdfMiddle / pdfBottom)
+  if (isPdfSlot) {
     const pdfItem = items[0];
     return (
       <aside

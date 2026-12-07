@@ -49,8 +49,25 @@ export const BANNERS = {
     ],
   },
 
-  // แบนเนอร์ในรายงานผลและไฟล์ PDF (แสดง 1 อัน — เปลี่ยนไฟล์ได้ตามต้องการ)
-  pdf: {
+  // แบนเนอร์ในเอกสาร PDF 3 ตำแหน่ง (บน / กลาง / ล่าง — เปลี่ยนรูปแต่ละจุดได้อิสระ)
+  pdfTop: {
+    enabled: true,
+    bgColor: '#043e74',
+    width: 1920,
+    height: 200,
+    alt: 'หลักสูตร DPO In Action พาลงมือทำจริงแบบ Step-by-Step ทั้ง ROPA และ DPIA',
+    items: [
+      {
+        id: 'pdf-top-dpo',
+        imageUrl: encodeURI('./banners/Dpo in action.png'),
+        linkUrl: '',
+        bgColor: '#043e74',
+        alt: 'หลักสูตร DPO In Action พาลงมือทำจริงแบบ Step-by-Step ทั้ง ROPA และ DPIA',
+      },
+    ],
+  },
+
+  pdfMiddle: {
     enabled: true,
     bgColor: '#0b1e69',
     width: 1920,
@@ -58,11 +75,28 @@ export const BANNERS = {
     alt: 'บริการ PDPA Audit ตรวจสอบระบบ PDPA ครบวงจร',
     items: [
       {
-        id: 'pdf-pdpa-audit',
+        id: 'pdf-middle-audit',
         imageUrl: encodeURI('./banners/Audit.png'),
         linkUrl: '',
         bgColor: '#0b1e69',
         alt: 'บริการ PDPA Audit ตรวจสอบระบบ PDPA ครบวงจร ตั้งแต่นโยบาย เอกสาร ไปจนถึงกระบวนการทำงานจริง',
+      },
+    ],
+  },
+
+  pdfBottom: {
+    enabled: true,
+    bgColor: '#5c95bc',
+    width: 1920,
+    height: 200,
+    alt: 'หลักสูตร PDPA In Action เรียนการเซ็ตระบบ PDPA ทั้งองค์กร',
+    items: [
+      {
+        id: 'pdf-bottom-pdpa',
+        imageUrl: encodeURI('./banners/pdpa in action.png'),
+        linkUrl: '',
+        bgColor: '#5c95bc',
+        alt: 'หลักสูตร PDPA In Action เรียนการเซ็ตระบบ PDPA ทั้งองค์กร ตั้งแต่ Workflow, Consent จนถึง Compliance Checklist',
       },
     ],
   },

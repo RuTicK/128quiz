@@ -171,6 +171,9 @@ export default function ResultDashboard({
         )}
       </div>
 
+      {/* Top PDF Banner (shown at top of printed PDF without duplicating sticky web top banner) */}
+      <AdBanner slot="pdfTop" className="hidden print:block" />
+
       {/* Report Document Header (Visible both on screen & print) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print-break-inside-avoid">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
@@ -644,8 +647,8 @@ export default function ResultDashboard({
         </div>
       </div>
 
-      {/* Single Banner included in downloadable PDF */}
-      <AdBanner slot="pdf" />
+      {/* Middle Banner (Result page & middle of downloadable PDF) */}
+      <AdBanner slot="pdfMiddle" />
 
       {/* Actionable Mandatory Legal Gaps Section */}
       {unpassedMandatory.length > 0 && (
@@ -723,6 +726,9 @@ export default function ResultDashboard({
           </div>
         </div>
       )}
+
+      {/* Bottom Banner (Result page & bottom of downloadable PDF) */}
+      <AdBanner slot="pdfBottom" />
 
       {/* Footer Note */}
       <footer className="border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
