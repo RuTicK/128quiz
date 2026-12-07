@@ -60,14 +60,33 @@ export default function AdBanner({ slot = 'top', className = '' }) {
   const autoPlayMs = config?.autoPlayMs || 5000;
 
   useEffect(() => {
-    if (count <= 1 || isPaused) return undefined;
+    if (slot === 'pdf' || count <= 1 || isPaused) return undefined;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
     }, autoPlayMs);
     return () => window.clearInterval(timer);
-  }, [count, isPaused, autoPlayMs]);
+  }, [slot, count, isPaused, autoPlayMs]);
 
   if (!config || !config.enabled || count === 0) return null;
+
+  // Static single banner for Result page & downloadable PDF
+  if (slot === 'pdf') {
+    const pdfItem = items[0];
+    return (
+      <aside
+        aria-label={config.alt || 'PDF Banner'}
+        className={`w-full overflow-hidden rounded-2xl border border-slate-200 shadow-sm print:rounded-xl print-break-inside-avoid ${className}`}
+      >
+        <BannerSlide
+          item={pdfItem}
+          defaultBgColor={config.bgColor}
+          width={config.width || 1920}
+          height={config.height || 200}
+          eager
+        />
+      </aside>
+    );
+  }
 
   const safeIndex = activeIndex % count;
 

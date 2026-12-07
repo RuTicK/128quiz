@@ -48,4 +48,22 @@ export const BANNERS = {
       },
     ],
   },
+
+  // แบนเนอร์ในรายงานผลและไฟล์ PDF (แสดง 1 อัน — เปลี่ยนไฟล์ได้ตามต้องการ)
+  pdf: {
+    enabled: true,
+    bgColor: '#0b1e69',
+    width: 1920,
+    height: 200,
+    alt: 'บริการ PDPA Audit ตรวจสอบระบบ PDPA ครบวงจร',
+    items: [
+      {
+        id: 'pdf-pdpa-audit',
+        imageUrl: encodeURI('./banners/Audit.png'),
+        linkUrl: '',
+        bgColor: '#0b1e69',
+        alt: 'บริการ PDPA Audit ตรวจสอบระบบ PDPA ครบวงจร ตั้งแต่นโยบาย เอกสาร ไปจนถึงกระบวนการทำงานจริง',
+      },
+    ],
+  },
 };

@@ -31,6 +31,7 @@ import {
   Network,
 } from 'lucide-react';
 import { formatThaiDateTime } from '../utils/storage';
+import AdBanner from './AdBanner';
 
 const TIER_STYLES = {
   emerald: {
@@ -642,6 +643,9 @@ export default function ResultDashboard({
           </table>
         </div>
       </div>
+
+      {/* Single Banner included in downloadable PDF */}
+      <AdBanner slot="pdf" />
 
       {/* Actionable Mandatory Legal Gaps Section */}
       {unpassedMandatory.length > 0 && (
