@@ -53,27 +53,38 @@ npm run dev
 
 ---
 
-## ขั้นตอนการติดตั้งขึ้น Domain จริงของบริษัท (Production Deployment)
+## ขั้นตอนการติดตั้งขึ้น Server และ Domain ของบริษัท (Self-Hosted Production)
 
-### วิธีที่ 1: ผูก Custom Domain บน Vercel (แนะนำ — ฟรี SSL และอัปเดตอัตโนมัติจาก Git)
-1. ไปที่โปรเจกต์ใน **Vercel Dashboard** > **Settings** > **Environment Variables**
-   - เพิ่มตัวแปร `VITE_GAS_WEBHOOK_URL` = URL ของ Google Apps Script Web App (ลงท้ายด้วย `/exec`)
-2. ไปที่ **Settings** > **Domains** > กด **Add** แล้วพิมพ์โดเมนบริษัท เช่น `pdpa-assessment.yourcompany.com`
-3. นำค่า DNS ที่ Vercel แจ้ง (เช่น `CNAME` ชี้ไปยัง `cname.vercel-dns.com` สำหรับ Subdomain หรือ `A Record` `76.76.21.21` สำหรับ Root Domain) ไปตั้งค่าที่ผู้ให้บริการโดเมนของบริษัท
-4. รอ DNS อัปเดตและ Vercel ออกใบรับรอง HTTPS (SSL) ให้อัตโนมัติ (ไฟล์ `vercel.json` ตั้งค่า Security Headers และ Cache-Control ไว้พร้อมแล้ว)
+เว็บแอปพลิเคชันนี้เป็น **Static Web App** (HTML/CSS/JS) จึงไม่ต้องรัน Node.js หรือติดตั้งฐานข้อมูลบนเซิร์ฟเวอร์บริษัท สามารถวางไฟล์ในโฟลเดอร์ `dist/` บน Web Server ที่มีอยู่ได้ทันทีครับ
 
-### วิธีที่ 2: อัปโหลดขึ้น Web Server / Hosting ของบริษัทเอง (cPanel, Nginx, Apache, IIS)
-1. สร้างไฟล์ `.env` ใส่ค่า `VITE_GAS_WEBHOOK_URL=...` ให้เรียบร้อย
-2. รันคำสั่ง Build เพื่อสร้างไฟล์ Static Production:
-   ```bash
-   npm run build
-   ```
-3. อัปโหลดไฟล์ทั้งหมดภายในโฟลเดอร์ **`dist/`** ขึ้น Web Server ของบริษัท (รองรับทั้ง Root Domain และ Subpath เนื่องจากตั้งค่า `base: './'`)
+### 1. Build ไฟล์สำหรับขึ้น Production
+```bash
+npm install
+npm run build
+```
+ไฟล์พร้อมใช้งานทั้งหมดจะถูกสร้างไว้ในโฟลเดอร์ **`dist/`** (รวมไฟล์ `.htaccess`, `config.js`, `favicon.svg`, `robots.txt` และรูปใน `banners/` ครบถ้วน)
+
+### 2. กำหนดค่า Google Sheets Webhook (เลือกทำได้ 2 วิธี)
+- **วิธีที่ A (แนะนำสำหรับ Server บริษัท — แก้บนเซิร์ฟเวอร์ได้ทันทีไม่ต้อง Build ใหม่):**
+  เปิดไฟล์ `dist/config.js` แล้วใส่ Web App URL ลงท้ายด้วย `/exec`:
+  ```js
+  window.__APP_CONFIG__ = {
+    GAS_WEBHOOK_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec',
+  };
+  ```
+- **วิธีที่ B (ฝังตอน Build):** สร้างไฟล์ `.env` ใส่ `VITE_GAS_WEBHOOK_URL=...` ก่อนรัน `npm run build`
+
+### 3. นำไฟล์ใน `dist/` ไปวางบน Server ของบริษัท
+- **Apache / cPanel / Shared Hosting:** อัปโหลดไฟล์ทั้งหมดใน `dist/` (รวมไฟล์ซ่อน `.htaccess`) เข้า `public_html/` หรือโฟลเดอร์ย่อยที่ผูกกับโดเมนบริษัทได้เลย
+- **Nginx (Linux Server):** คัดลอกไฟล์ใน `dist/` ไปวางที่ `/var/www/pdpa-128-quiz` แล้วใช้ตัวอย่างการตั้งค่าจาก [`deploy/nginx.conf.example`](deploy/nginx.conf.example)
+- **Windows Server (IIS):** คัดลอกไฟล์ใน `dist/` ไปยังโฟลเดอร์เว็บไซต์บน IIS และคัดลอก [`deploy/web.config.example`](deploy/web.config.example) ไปวางเป็น `web.config`
+
+> **หมายเหตุ:** แนะนำให้เปิดใช้งาน **HTTPS (SSL)** บนโดเมนบริษัท เพื่อให้เบราว์เซอร์ทำงานร่วมกับ Google Apps Script Webhook และระบบบันทึกผลได้อย่างปลอดภัย
 
 ---
 
-## Pre-Launch Checklist ก่อนเปิดใช้งานจริง
-- [ ] อัปเดตโค้ดล่าสุดใน [`google-apps-script/Code.gs`](google-apps-script/Code.gs) บน Google Apps Script แล้ว Deploy เป็น **New version** (เพื่อให้บันทึกคอลัมน์ `TSIC_Category` ในคอลัมน์ X)
-- [ ] ตั้งค่า `VITE_GAS_WEBHOOK_URL` ใน Environment Variables ของ Vercel (หรือ `.env` ก่อน `npm run build`) และ **Redeploy**
+## Pre-Launch Checklist ก่อนเปิดใช้งานจริงบนโดเมนบริษัท
+- [ ] อัปเดตโค้ดล่าสุดใน [`google-apps-script/Code.gs`](google-apps-script/Code.gs) บน Google Apps Script แล้ว Deploy เป็น **New version** (สิทธิ์ `Anyone`) เพื่อให้บันทึกคอลัมน์ `TSIC_Category` (คอลัมน์ X)
+- [ ] ใส่ URL ลงท้ายด้วย `/exec` ใน `dist/config.js` (หรือใน `.env` ก่อน `npm run build`)
 - [ ] ตรวจสอบรูปภาพและใส่ลิงก์ปลายทาง (`linkUrl`) ของแต่ละแบนเนอร์ใน [`src/data/banners.js`](src/data/banners.js) (โดยเฉพาะไฟล์ `Banner Ads - Website (1920 x 120 px).png`)
-- [ ] ทดสอบทำแบบประเมินจนครบ 128 ข้อ 1 รอบ เพื่อยืนยันว่าข้อมูลเข้า Google Sheets ครบทุกคอลัมน์ และทดสอบปุ่มพิมพ์/บันทึก PDF ทั้งบนคอมพิวเตอร์และมือถือ
+- [ ] ทดสอบเปิดเว็บผ่านโดเมนบริษัทจริงทั้งบนคอมพิวเตอร์และมือถือ ทำครบ 128 ข้อ 1 รอบ เพื่อยืนยันว่าข้อมูลเข้า Google Sheets ครบทุกคอลัมน์ และทดสอบการพิมพ์/บันทึก PDF ครับ

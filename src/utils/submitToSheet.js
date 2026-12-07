@@ -3,10 +3,15 @@
  * Uses text/plain content-type to avoid CORS preflight issues with Google Apps Script doPost.
  */
 
-const WEBHOOK_URL = import.meta.env.VITE_GAS_WEBHOOK_URL?.trim() || '';
+function getWebhookUrl() {
+  const runtimeUrl =
+    typeof window !== 'undefined' ? window.__APP_CONFIG__?.GAS_WEBHOOK_URL?.trim() : '';
+  const buildUrl = import.meta.env.VITE_GAS_WEBHOOK_URL?.trim() || '';
+  return runtimeUrl || buildUrl;
+}
 
 export function isWebhookConfigured() {
-  return Boolean(WEBHOOK_URL);
+  return Boolean(getWebhookUrl());
 }
 
 export function buildSubmissionPayload({ submissionId, demographics, results, answers }) {
@@ -35,12 +40,13 @@ export function buildSubmissionPayload({ submissionId, demographics, results, an
 }
 
 export async function submitToGoogleSheet(payload) {
-  if (!WEBHOOK_URL) {
+  const webhookUrl = getWebhookUrl();
+  if (!webhookUrl) {
     return { status: 'unconfigured' };
   }
 
   try {
-    const response = await fetch(WEBHOOK_URL, {
+    const response = await fetch(webhookUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',

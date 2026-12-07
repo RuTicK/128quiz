@@ -1,0 +1,51 @@
+# ตัวอย่างการตั้งค่า Nginx สำหรับติดตั้งเว็บ PDPA 128 Assessment บน Server บริษัท
+# นำไฟล์ทั้งหมดจากโฟลเดอร์ dist/ ไปวางไว้ที่ /var/www/pdpa-128-quiz (หรือพาธที่ต้องการ)
+
+server {
+    listen 80;
+    server_name your-domain.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name your-domain.com;
+
+    # ระบุพาธใบรับรอง SSL ของโดเมนบริษัท
+    ssl_certificate     /etc/ssl/certs/your-domain.crt;
+    ssl_certificate_key /etc/ssl/private/your-domain.key;
+
+    root /var/www/pdpa-128-quiz;
+    index index.html;
+
+    # Security Headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    # Gzip Compression
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # ไม่แคช index.html และ config.js เพื่อให้ผู้ใช้ได้เวอร์ชันล่าสุดเสมอ
+    location ~* ^/(index\.html|config\.js)$ {
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+    }
+
+    # แคชไฟล์ build assets ระยะยาว
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    # แคชรูป Banner 1 วัน
+    location /banners/ {
+        add_header Cache-Control "public, max-age=86400" always;
+    }
+
+    # SPA Routing Fallback
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
