@@ -175,13 +175,13 @@ export default function ResultDashboard({
       <AdBanner slot="pdfTop" className="hidden print:block" />
 
       {/* Report Document Header (Visible both on screen & print) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm print-break-inside-avoid">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 print-break-inside-avoid">
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600 sm:text-xs">
               PDPA 128-Criteria Self-Assessment Report
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">
+            <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
               รายงานสรุปผลการประเมินความพร้อมมาตรฐาน PDPA
             </h1>
             <p className="mt-0.5 text-xs text-slate-500">
@@ -199,14 +199,14 @@ export default function ResultDashboard({
         </div>
 
         {/* Demographics Summary Pills */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 print:grid-cols-2">
           <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
             <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">
                 ประเภทธุรกิจ / กิจการ (สคส.)
               </div>
-              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+              <div className="break-words text-xs font-bold leading-snug text-slate-800">
                 {demographics.businessType}
               </div>
             </div>
@@ -218,7 +218,7 @@ export default function ResultDashboard({
                 <div className="text-[11px] font-medium text-slate-500">
                   ประเภทอุตสาหกรรม (TSIC)
                 </div>
-                <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+                <div className="break-words text-xs font-bold leading-snug text-slate-800">
                   {demographics.tsicCategory}
                 </div>
               </div>
@@ -228,7 +228,7 @@ export default function ResultDashboard({
             <Users className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ขนาดองค์กร</div>
-              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+              <div className="break-words text-xs font-bold leading-snug text-slate-800">
                 {demographics.orgSize}
               </div>
             </div>
@@ -237,7 +237,7 @@ export default function ResultDashboard({
             <Network className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ฝ่าย / สายงาน</div>
-              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+              <div className="break-words text-xs font-bold leading-snug text-slate-800">
                 {demographics.department}
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function ResultDashboard({
             <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-slate-500">ระดับตำแหน่ง</div>
-              <div className="truncate text-xs font-bold text-slate-800 print:whitespace-normal print:overflow-visible">
+              <div className="break-words text-xs font-bold leading-snug text-slate-800">
                 {demographics.jobLevel}
               </div>
             </div>
@@ -256,7 +256,7 @@ export default function ResultDashboard({
 
       {/* Hero Score & Certification Tier Card */}
       <div
-        className={`rounded-2xl border p-6 shadow-sm print-break-inside-avoid ${style.border} ${style.bg}`}
+        className={`rounded-2xl border p-4 shadow-sm sm:p-6 print-break-inside-avoid ${style.border} ${style.bg}`}
       >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           {/* Score Circle / Big Number */}
@@ -333,9 +333,9 @@ export default function ResultDashboard({
 
             {/* Mandatory Legal Checklist Progress */}
             <div className="rounded-xl bg-white/90 p-3.5 ring-1 ring-slate-200/70">
-              <div className="flex items-center justify-between text-xs font-bold">
+              <div className="flex flex-col gap-1 text-xs font-bold sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex items-center gap-1.5 text-slate-800">
-                  <Scale className="h-4 w-4 text-brand-600" />
+                  <Scale className="h-4 w-4 shrink-0 text-brand-600" />
                   ข้อบังคับที่กฎหมายกำหนด (Mandatory Legal Compliance)
                 </span>
                 <span

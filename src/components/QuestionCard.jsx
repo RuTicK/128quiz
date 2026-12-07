@@ -16,7 +16,7 @@ export default function QuestionCard({ question, value, onSelect }) {
   return (
     <article
       id={`question-${question.id}`}
-      className={`scroll-mt-[220px] rounded-2xl border bg-white p-4 transition-all sm:p-6 ${
+      className={`scroll-mt-[125px] rounded-2xl border bg-white p-4 transition-all sm:scroll-mt-[190px] sm:p-6 lg:scroll-mt-[260px] ${
         isAnswered
           ? 'border-slate-200 shadow-sm'
           : 'border-slate-200/90 shadow-sm ring-1 ring-transparent hover:border-brand-200'

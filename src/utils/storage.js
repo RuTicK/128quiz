@@ -14,7 +14,16 @@ export function loadSavedState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (parsed.answers && (typeof parsed.answers !== 'object' || Array.isArray(parsed.answers))) {
+      parsed.answers = {};
+    }
+    if (
+      parsed.demographics &&
+      (typeof parsed.demographics !== 'object' || Array.isArray(parsed.demographics))
+    ) {
+      parsed.demographics = null;
+    }
     return parsed;
   } catch {
     return null;

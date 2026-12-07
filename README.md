@@ -53,11 +53,27 @@ npm run dev
 
 ---
 
-## ขั้นตอนการ Build และติดตั้งขึ้นโดเมนบริษัท (Deployment)
+## ขั้นตอนการติดตั้งขึ้น Domain จริงของบริษัท (Production Deployment)
 
-1. รันคำสั่ง Build เพื่อสร้างไฟล์ Static Production:
+### วิธีที่ 1: ผูก Custom Domain บน Vercel (แนะนำ — ฟรี SSL และอัปเดตอัตโนมัติจาก Git)
+1. ไปที่โปรเจกต์ใน **Vercel Dashboard** > **Settings** > **Environment Variables**
+   - เพิ่มตัวแปร `VITE_GAS_WEBHOOK_URL` = URL ของ Google Apps Script Web App (ลงท้ายด้วย `/exec`)
+2. ไปที่ **Settings** > **Domains** > กด **Add** แล้วพิมพ์โดเมนบริษัท เช่น `pdpa-assessment.yourcompany.com`
+3. นำค่า DNS ที่ Vercel แจ้ง (เช่น `CNAME` ชี้ไปยัง `cname.vercel-dns.com` สำหรับ Subdomain หรือ `A Record` `76.76.21.21` สำหรับ Root Domain) ไปตั้งค่าที่ผู้ให้บริการโดเมนของบริษัท
+4. รอ DNS อัปเดตและ Vercel ออกใบรับรอง HTTPS (SSL) ให้อัตโนมัติ (ไฟล์ `vercel.json` ตั้งค่า Security Headers และ Cache-Control ไว้พร้อมแล้ว)
+
+### วิธีที่ 2: อัปโหลดขึ้น Web Server / Hosting ของบริษัทเอง (cPanel, Nginx, Apache, IIS)
+1. สร้างไฟล์ `.env` ใส่ค่า `VITE_GAS_WEBHOOK_URL=...` ให้เรียบร้อย
+2. รันคำสั่ง Build เพื่อสร้างไฟล์ Static Production:
    ```bash
    npm run build
    ```
-2. ไฟล์พร้อมใช้งานทั้งหมดจะอยู่ในโฟลเดอร์ **`dist/`**
-3. นำไฟล์ภายในโฟลเดอร์ `dist/` อัปโหลดขึ้น Web Server หรือ Hosting โดเมนของบริษัทได้เลย (รองรับทั้ง **cPanel, Nginx, Apache, IIS, Cloudflare Pages, Vercel, AWS S3**) โดยไม่จำเป็นต้องติดตั้ง Node.js บนเซิร์ฟเวอร์บริษัท เนื่องจากตั้งค่า `base: './'` รองรับการวางทั้งบน Root Domain และ Subpath ครับ
+3. อัปโหลดไฟล์ทั้งหมดภายในโฟลเดอร์ **`dist/`** ขึ้น Web Server ของบริษัท (รองรับทั้ง Root Domain และ Subpath เนื่องจากตั้งค่า `base: './'`)
+
+---
+
+## Pre-Launch Checklist ก่อนเปิดใช้งานจริง
+- [ ] อัปเดตโค้ดล่าสุดใน [`google-apps-script/Code.gs`](google-apps-script/Code.gs) บน Google Apps Script แล้ว Deploy เป็น **New version** (เพื่อให้บันทึกคอลัมน์ `TSIC_Category` ในคอลัมน์ X)
+- [ ] ตั้งค่า `VITE_GAS_WEBHOOK_URL` ใน Environment Variables ของ Vercel (หรือ `.env` ก่อน `npm run build`) และ **Redeploy**
+- [ ] ตรวจสอบรูปภาพและใส่ลิงก์ปลายทาง (`linkUrl`) ของแต่ละแบนเนอร์ใน [`src/data/banners.js`](src/data/banners.js) (โดยเฉพาะไฟล์ `Banner Ads - Website (1920 x 120 px).png`)
+- [ ] ทดสอบทำแบบประเมินจนครบ 128 ข้อ 1 รอบ เพื่อยืนยันว่าข้อมูลเข้า Google Sheets ครบทุกคอลัมน์ และทดสอบปุ่มพิมพ์/บันทึก PDF ทั้งบนคอมพิวเตอร์และมือถือ

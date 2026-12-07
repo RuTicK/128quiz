@@ -162,7 +162,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
             <ChevronRight className="h-4 w-4" />
           </button>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
+          <div className="flex justify-center py-1 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-1.5 sm:py-0">
             <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-slate-950/35 px-2.5 py-1 backdrop-blur-sm">
               {items.map((item, idx) => (
                 <button

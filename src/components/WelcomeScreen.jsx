@@ -173,7 +173,7 @@ export default function WelcomeScreen({
                   id="businessType"
                   value={form.businessType}
                   onChange={(e) => setForm({ ...form, businessType: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                  className={`min-h-[46px] w-full max-w-full truncate rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
                     touched && !form.businessType
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-slate-300 focus:border-brand-500'
@@ -208,7 +208,7 @@ export default function WelcomeScreen({
                   id="tsicCategory"
                   value={form.tsicCategory}
                   onChange={(e) => setForm({ ...form, tsicCategory: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                  className={`min-h-[46px] w-full max-w-full truncate rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
                     touched && !form.tsicCategory
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-slate-300 focus:border-brand-500'
@@ -244,7 +244,7 @@ export default function WelcomeScreen({
                   id="orgSize"
                   value={form.orgSize}
                   onChange={(e) => setForm({ ...form, orgSize: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                  className={`min-h-[46px] w-full max-w-full truncate rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
                     touched && !form.orgSize
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-slate-300 focus:border-brand-500'
@@ -278,7 +278,7 @@ export default function WelcomeScreen({
                   id="department"
                   value={form.department}
                   onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                  className={`min-h-[46px] w-full max-w-full truncate rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
                     touched && !form.department
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-slate-300 focus:border-brand-500'
@@ -309,7 +309,7 @@ export default function WelcomeScreen({
                   id="jobLevel"
                   value={form.jobLevel}
                   onChange={(e) => setForm({ ...form, jobLevel: e.target.value })}
-                  className={`min-h-[46px] w-full rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
+                  className={`min-h-[46px] w-full max-w-full truncate rounded-xl border bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:text-sm ${
                     touched && !form.jobLevel
                       ? 'border-rose-400 focus:border-rose-500'
                       : 'border-slate-300 focus:border-brand-500'
