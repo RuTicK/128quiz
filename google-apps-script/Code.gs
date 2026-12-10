@@ -1,20 +1,23 @@
 /**
- * PDPA 128 Self-Assessment — Google Apps Script Webhook Connector
+ * PDPA 128 Self-Assessment — Google Apps Script Webhook Connector (Security Hardened)
  *
- * วิธีใช้งาน:
- * 1. สร้าง Google Sheet เปล่า 1 ไฟล์
- * 2. ไปที่เมนู ส่วนขยาย (Extensions) > Apps Script
- * 3. ลบโค้ดเดิมออกแล้ววางโค้ดนี้ทั้งหมด จากนั้นกดบันทึก
- * 4. เลือกฟังก์ชัน "setupSheets" ด้านบนแล้วกด "เรียกใช้ (Run)" 1 ครั้งเพื่อสร้างหัวตารางอัตโนมัติ
- * 5. กด "ทำให้ใช้งานได้ (Deploy)" > "การทำให้ใช้งานได้รายการใหม่ (New deployment)"
- *    - ประเภท: เว็บแอป (Web app)
- *    - ดำเนินการในชื่อ: ฉัน (Me)
- *    - ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน (Anyone)
- * 6. คัดลอก Web App URL ไปใส่ในไฟล์ .env ที่ตัวแปร VITE_GAS_WEBHOOK_URL แล้วรัน npm run build
+ * มาตรการความปลอดภัยที่ติดตั้งไว้:
+ * - ป้องกัน Spreadsheet Formula Injection (เติม ' นำหน้าค่าที่ขึ้นต้นด้วย =, +, -, @)
+ * - จำกัดขนาด Payload สูงสุด 25 KB ป้องกันการโจมตีทำชีตเต็ม
+ * - ตรวจสอบและกรอง rawAnswers ให้รับเฉพาะข้อ 1–128 และค่า 0 / 1 / 3 / "NA" เท่านั้น
+ * - ป้องกันการส่งซ้ำถี่ (Duplicate submissionId lock 15 วินาทีผ่าน CacheService)
+ * - ไม่เปิดเผยรายละเอียด Error ภายในออกไปยังฝั่ง Client
+ *
+ * วิธีอัปเดตบน Google Apps Script:
+ * 1. คัดลอกโค้ดนี้ไปวางทับใน Apps Script แล้วกดบันทึก
+ * 2. กด Deploy > Manage deployments > แก้ไข (ไอคอนดินสอ) > เลือก New version > กด Deploy
  */
 
 var SUBMISSIONS_SHEET_NAME = 'Submissions';
 var ANALYTICS_SHEET_NAME = 'Analytics_Summary';
+var MAX_PAYLOAD_BYTES = 25000;
+var MAX_TEXT_LENGTH = 300;
+var ALLOWED_ANSWER_VALUES = { '0': true, '1': true, '3': true, 'NA': true };
 
 var HEADERS = [
   'Submission_ID',
@@ -49,7 +52,6 @@ var HEADERS = [
 function setupSheets() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  // 1. สร้างหรือตั้งค่าชีต Submissions
   var subSheet = ss.getSheetByName(SUBMISSIONS_SHEET_NAME);
   if (!subSheet) {
     subSheet = ss.insertSheet(SUBMISSIONS_SHEET_NAME);
@@ -63,7 +65,6 @@ function setupSheets() {
     subSheet.setFrozenRows(1);
   }
 
-  // 2. สร้างชีต Analytics_Summary พร้อมสูตรสรุปอัตโนมัติ
   var anaSheet = ss.getSheetByName(ANALYTICS_SHEET_NAME);
   if (!anaSheet) {
     anaSheet = ss.insertSheet(ANALYTICS_SHEET_NAME);
@@ -92,15 +93,42 @@ function setupSheets() {
  */
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.tryLock(15000);
+  if (!lock.tryLock(15000)) {
+    return jsonResponse_({ status: 'error', message: 'Server busy, please retry' });
+  }
 
   try {
+    var rawBody = e && e.postData && e.postData.contents ? String(e.postData.contents) : '';
+    if (!rawBody || rawBody.length > MAX_PAYLOAD_BYTES) {
+      return jsonResponse_({ status: 'error', message: 'Invalid payload size' });
+    }
+
+    var data = JSON.parse(rawBody);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return jsonResponse_({ status: 'error', message: 'Invalid payload format' });
+    }
+
+    // ตรวจสอบข้อมูลจำเป็นพื้นฐาน
+    if (!data.businessType || !data.orgSize) {
+      return jsonResponse_({ status: 'error', message: 'Missing required fields' });
+    }
+
+    var submissionId = sanitizeCell_(data.submissionId || ('PDPA-' + Date.now()), 64);
+
+    // ป้องกันการยิงซ้ำด้วย submissionId เดิมภายใน 15 วินาที
+    var cache = CacheService.getScriptCache();
+    var dedupKey = 'sub_' + submissionId.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (cache.get(dedupKey)) {
+      return jsonResponse_({ status: 'success', submissionId: submissionId, deduplicated: true });
+    }
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName(SUBMISSIONS_SHEET_NAME);
     if (!sheet) {
       setupSheets();
       sheet = ss.getSheetByName(SUBMISSIONS_SHEET_NAME);
     }
+
     // เพิ่มหัวคอลัมน์ TSIC_Category อัตโนมัติสำหรับชีตเดิมที่สร้างไว้ก่อนหน้า
     if (sheet.getLastRow() >= 1 && !sheet.getRange(1, 24).getValue()) {
       sheet.getRange(1, 24)
@@ -110,52 +138,54 @@ function doPost(e) {
         .setFontColor('#ffffff');
     }
 
-    var rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
-    var data = JSON.parse(rawBody);
-    var domainScores = data.domainScores || {};
-
-    // แปลง percentage จาก "89.06%" เป็นตัวเลขทศนิยม 0.8906 เพื่อให้สูตร AVERAGE/QUERY คำนวณได้ทันที
+    var domainScores = data.domainScores && typeof data.domainScores === 'object' ? data.domainScores : {};
+    var cleanAnswers = sanitizeAnswers_(data.rawAnswers);
     var numericPct = parsePercentageToDecimal_(data.percentage);
 
+    var totalScore = clampInt_(data.totalScore, 0, 384);
+    var maxPossibleScore = clampInt_(data.maxPossibleScore, 0, 384);
+    var passMandatoryCount = clampInt_(data.passMandatoryCount, 0, 106);
+    var unpassedMandatoryCount = clampInt_(data.mandatoryUnpassedCount, 0, 106);
+
     sheet.appendRow([
-      data.submissionId || ('PDPA-' + Date.now()),
+      submissionId,
       new Date(),
-      data.businessType || '',
-      data.orgSize || '',
-      data.jobLevel || '',
-      data.department || '',
-      Number(data.totalScore) || 0,
-      Number(data.maxPossibleScore) || 0,
+      sanitizeCell_(data.businessType, MAX_TEXT_LENGTH),
+      sanitizeCell_(data.orgSize, MAX_TEXT_LENGTH),
+      sanitizeCell_(data.jobLevel, MAX_TEXT_LENGTH),
+      sanitizeCell_(data.department, MAX_TEXT_LENGTH),
+      totalScore,
+      maxPossibleScore,
       numericPct,
-      Number(data.passMandatoryCount) || 0,
-      Number(data.mandatoryUnpassedCount) || 0,
-      data.certificationTier || '',
-      parsePercentageToDecimal_(domainScores['1']),
-      parsePercentageToDecimal_(domainScores['2']),
-      parsePercentageToDecimal_(domainScores['3']),
-      parsePercentageToDecimal_(domainScores['4']),
-      parsePercentageToDecimal_(domainScores['5']),
-      parsePercentageToDecimal_(domainScores['6']),
-      parsePercentageToDecimal_(domainScores['7']),
-      parsePercentageToDecimal_(domainScores['8']),
-      parsePercentageToDecimal_(domainScores['9']),
-      parsePercentageToDecimal_(domainScores['10']),
-      JSON.stringify(data.rawAnswers || {}),
-      data.tsicCategory || ''
+      passMandatoryCount,
+      unpassedMandatoryCount,
+      sanitizeCell_(data.certificationTier, MAX_TEXT_LENGTH),
+      parseDomainScore_(domainScores['1']),
+      parseDomainScore_(domainScores['2']),
+      parseDomainScore_(domainScores['3']),
+      parseDomainScore_(domainScores['4']),
+      parseDomainScore_(domainScores['5']),
+      parseDomainScore_(domainScores['6']),
+      parseDomainScore_(domainScores['7']),
+      parseDomainScore_(domainScores['8']),
+      parseDomainScore_(domainScores['9']),
+      parseDomainScore_(domainScores['10']),
+      JSON.stringify(cleanAnswers),
+      sanitizeCell_(data.tsicCategory, MAX_TEXT_LENGTH)
     ]);
 
-    // จัดรูปแบบคอลัมน์ % ให้แสดงเป็นเปอร์เซ็นต์สวยงาม
     var lastRow = sheet.getLastRow();
-    sheet.getRange(lastRow, 9).setNumberFormat('0.00%');
+    if (typeof numericPct === 'number') {
+      sheet.getRange(lastRow, 9).setNumberFormat('0.00%');
+    }
     sheet.getRange(lastRow, 13, 1, 10).setNumberFormat('0.00%');
 
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'success', submissionId: data.submissionId }))
-      .setMimeType(ContentService.MimeType.JSON);
+    cache.put(dedupKey, '1', 15);
+
+    return jsonResponse_({ status: 'success', submissionId: submissionId });
   } catch (error) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: error.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    console.error('doPost error:', error);
+    return jsonResponse_({ status: 'error', message: 'Invalid request' });
   } finally {
     lock.releaseLock();
   }
@@ -165,14 +195,65 @@ function doPost(e) {
  * ตรวจสอบสถานะการทำงานเมื่อเปิด URL ผ่าน Browser
  */
 function doGet() {
+  return jsonResponse_({ status: 'ok', service: 'PDPA 128 Assessment Webhook' });
+}
+
+function jsonResponse_(obj) {
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', service: 'PDPA 128 Assessment Webhook' }))
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * ป้องกัน Spreadsheet Formula Injection และตัดความยาวข้อความ
+ */
+function sanitizeCell_(val, maxLen) {
+  if (val === null || val === undefined) return '';
+  var str = String(val).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+  if (str.length > maxLen) {
+    str = str.substring(0, maxLen);
+  }
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
+
+/**
+ * กรองคำตอบให้รับเฉพาะเลขข้อ 1–128 และค่า 0, 1, 3, "NA" เท่านั้น
+ */
+function sanitizeAnswers_(raw) {
+  var clean = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return clean;
+  for (var i = 1; i <= 128; i++) {
+    var key = String(i);
+    if (Object.prototype.hasOwnProperty.call(raw, key)) {
+      var val = raw[key];
+      var strVal = String(val);
+      if (ALLOWED_ANSWER_VALUES[strVal]) {
+        clean[key] = strVal === 'NA' ? 'NA' : Number(strVal);
+      }
+    }
+  }
+  return clean;
+}
+
+function clampInt_(val, min, max) {
+  var n = parseInt(val, 10);
+  if (isNaN(n)) return min;
+  if (n < min) return min;
+  if (n > max) return max;
+  return n;
+}
+
+function parseDomainScore_(val) {
+  if (val === 'ยังไม่ประเมิน') return 'ยังไม่ประเมิน';
+  return parsePercentageToDecimal_(val);
 }
 
 function parsePercentageToDecimal_(val) {
   if (val === 'N/A' || val === null || val === undefined || val === '') return 'N/A';
   var num = parseFloat(String(val).replace('%', ''));
-  if (isNaN(num)) return 'N/A';
+  if (isNaN(num) || num < 0 || num > 100) return 'N/A';
   return num > 1 ? num / 100 : num;
 }

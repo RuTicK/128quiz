@@ -7,7 +7,9 @@ function getWebhookUrl() {
   const runtimeUrl =
     typeof window !== 'undefined' ? window.__APP_CONFIG__?.GAS_WEBHOOK_URL?.trim() : '';
   const buildUrl = import.meta.env.VITE_GAS_WEBHOOK_URL?.trim() || '';
-  return runtimeUrl || buildUrl;
+  const candidate = runtimeUrl || buildUrl;
+  // บังคับใช้ HTTPS เท่านั้นเพื่อความปลอดภัยของการรับส่งข้อมูล
+  return /^https:\/\//i.test(candidate) ? candidate : '';
 }
 
 export function isWebhookConfigured() {

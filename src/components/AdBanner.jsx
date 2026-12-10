@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BANNERS } from '../data/banners';
 
+function isSafeHttpUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return /^https?:\/\//i.test(url.trim());
+}
+
 function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
   const desktopSrc = item.imageUrl?.trim();
   const mobileSrc = item.mobileImageUrl?.trim() || desktopSrc;
-  const hasLink = Boolean(item.linkUrl?.trim());
+  const safeLink = isSafeHttpUrl(item.linkUrl) ? item.linkUrl.trim() : '';
   const slideBg = item.bgColor || defaultBgColor || '#043e74';
 
   const imageNode = (
@@ -30,9 +35,9 @@ function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
       style={{ backgroundColor: slideBg }}
       className="w-full shrink-0"
     >
-      {hasLink ? (
+      {safeLink ? (
         <a
-          href={item.linkUrl}
+          href={safeLink}
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"

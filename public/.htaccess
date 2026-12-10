@@ -1,5 +1,19 @@
 # Apache / cPanel Production Configuration for PDPA 128 Assessment
 
+# ปิดการแสดงรายชื่อไฟล์ในโฟลเดอร์ (Prevent Directory Listing)
+Options -Indexes
+
+# บล็อกการเข้าถึงไฟล์ซ่อนและไฟล์ตั้งค่าภายใน (.env, .git, .htaccess)
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -11,7 +25,10 @@
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+  # เปิดใช้งาน HSTS เมื่อยืนยันว่าโดเมนเปิด HTTPS สมบูรณ์แล้ว:
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
   # ป้องกันไม่ให้เบราว์เซอร์แคช index.html และ config.js เพื่อให้ได้เวอร์ชันล่าสุดเสมอ
   <FilesMatch "^(index\.html|config\.js)$">
