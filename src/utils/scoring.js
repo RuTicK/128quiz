@@ -1,13 +1,64 @@
 /**
  * PDPA 128-Criteria Scoring Engine
- * Aligns strictly with PDPC (สคส.) 2569 Certification Standard:
- * - Conformity = 3 pts, Partial Conformity = 1 pt, Non-Conformity = 0 pts, N/A = excluded from numerator & denominator
- * - Mandatory items (106): Strict rule (default) requires Conformity or N/A on every mandatory item
- * - Certification Tiers:
- *   - Tier 1: Mandatory 100% passed AND overall score >= 90% -> PDPA Certificate & Certification Mark
- *   - Tier 2: Mandatory 100% passed AND overall score >= 80% -> PDPA Compliance Certificate
- *   - Fail: Missing any mandatory item OR overall score < 80%
+ * Supports BOTH:
+ * 1. Per-Domain Evaluation (instant results as soon as any single domain is completed)
+ * 2. Full 128-Criteria Evaluation (strict PDPC 2569 Certification Standard):
+ *    - Conformity = 3 pts, Partial Conformity = 1 pt, Non-Conformity = 0 pts, N/A = excluded from numerator & denominator
+ *    - Mandatory items (106): Strict rule requires Conformity or N/A on every mandatory item
+ *    - Certification Tiers (Full 128):
+ *      - Tier 1: Mandatory 100% passed AND overall score >= 90% -> PDPA Certificate & Certification Mark
+ *      - Tier 2: Mandatory 100% passed AND overall score >= 80% -> PDPA Compliance Certificate
+ *      - Fail: Missing any mandatory item OR overall score < 80%
  */
+
+function evaluateDomainTier(stat, percentage) {
+  if (stat.unanswered > 0) {
+    return {
+      code: 'INCOMPLETE',
+      title: `ยังประเมินไม่ครบในด้านที่ ${stat.id}`,
+      subtitle: `ตอบแล้ว ${stat.answered} จาก ${stat.questionCount} ข้อ (เหลือ ${stat.unanswered} ข้อ)`,
+      color: 'slate',
+    };
+  }
+  if (stat.maxScore === 0) {
+    return {
+      code: 'ALL_NA',
+      title: 'ทุกข้อในด้านนี้ไม่เกี่ยวข้องกับองค์กร (N/A)',
+      subtitle: 'ไม่มีข้อที่นำมาคำนวณคะแนนในด้านนี้',
+      color: 'slate',
+    };
+  }
+  if (stat.mandatoryUnpassed > 0) {
+    return {
+      code: 'FAIL_MANDATORY',
+      title: `ยังไม่ผ่านเกณฑ์ด้านที่ ${stat.id} (ขาดข้อบังคับกฎหมาย ${stat.mandatoryUnpassed} ข้อ)`,
+      subtitle: `ด้านนี้มีข้อที่กฎหมายกำหนดที่ปฏิบัติไม่ครบถ้วนหรือยังไม่ได้ปฏิบัติจำนวน ${stat.mandatoryUnpassed} ข้อ`,
+      color: 'rose',
+    };
+  }
+  if (percentage >= 90) {
+    return {
+      code: 'TIER_1',
+      title: `ผ่านเกณฑ์ระดับสูงในด้านที่ ${stat.id} (≥ 90% และผ่านข้อกฎหมายครบ)`,
+      subtitle: 'ปฏิบัติตามข้อบังคับกฎหมายครบทุกข้อในด้านนี้ พร้อมแนวปฏิบัติที่ดีระดับมาตรฐานสูง',
+      color: 'emerald',
+    };
+  }
+  if (percentage >= 80) {
+    return {
+      code: 'TIER_2',
+      title: `ผ่านเกณฑ์มาตรฐานในด้านที่ ${stat.id} (80–89.99% และผ่านข้อกฎหมายครบ)`,
+      subtitle: 'ปฏิบัติตามข้อบังคับกฎหมายครบทุกข้อในด้านนี้ สามารถเพิ่มแนวปฏิบัติที่ดีเพื่อให้ถึงเกณฑ์ 90%',
+      color: 'blue',
+    };
+  }
+  return {
+    code: 'FAIL_SCORE',
+    title: `คะแนนด้านที่ ${stat.id} ยังต่ำกว่าเกณฑ์ 80%`,
+    subtitle: 'ควรวางแผนยกระดับมาตรการและหลักฐานในด้านนี้เพิ่มเติม',
+    color: 'amber',
+  };
+}
 
 export function calculateAssessmentResults(domains, questions, answers) {
   const domainMap = {};
@@ -23,8 +74,11 @@ export function calculateAssessmentResults(domains, questions, answers) {
       score: 0,
       maxScore: 0,
       percentage: null,
+      mandatoryPassed: 0,
       mandatoryUnpassed: 0,
       mandatoryTotal: dom.mandatoryCount,
+      unpassedMandatoryItems: [],
+      gapBestPracticeItems: [],
     };
   }
 
@@ -37,6 +91,7 @@ export function calculateAssessmentResults(domains, questions, answers) {
   let naCount = 0;
 
   let mandatoryTotal = 0;
+  let mandatoryEvaluated = 0;
   let mandatoryPassed = 0; // Conformity or N/A
   let mandatoryUnpassed = 0; // Partial or Non-Conformity
   const unpassedMandatoryItems = [];
@@ -58,12 +113,16 @@ export function calculateAssessmentResults(domains, questions, answers) {
 
     totalAnswered += 1;
     domStat.answered += 1;
+    if (q.isMandatory) {
+      mandatoryEvaluated += 1;
+    }
 
     if (val === 'NA') {
       naCount += 1;
       domStat.na += 1;
       if (q.isMandatory) {
-        mandatoryPassed += 1; // N/A does not count as non-compliance
+        mandatoryPassed += 1;
+        domStat.mandatoryPassed += 1;
       }
     } else if (val === 3) {
       conformityCount += 1;
@@ -74,6 +133,7 @@ export function calculateAssessmentResults(domains, questions, answers) {
       domStat.maxScore += 3;
       if (q.isMandatory) {
         mandatoryPassed += 1;
+        domStat.mandatoryPassed += 1;
       }
     } else if (val === 1) {
       partialCount += 1;
@@ -85,9 +145,13 @@ export function calculateAssessmentResults(domains, questions, answers) {
       if (q.isMandatory) {
         mandatoryUnpassed += 1;
         domStat.mandatoryUnpassed += 1;
-        unpassedMandatoryItems.push({ ...q, answer: 1 });
+        const gapItem = { ...q, answer: 1 };
+        unpassedMandatoryItems.push(gapItem);
+        domStat.unpassedMandatoryItems.push(gapItem);
       } else {
-        gapBestPracticeItems.push({ ...q, answer: 1 });
+        const bpItem = { ...q, answer: 1 };
+        gapBestPracticeItems.push(bpItem);
+        domStat.gapBestPracticeItems.push(bpItem);
       }
     } else if (val === 0) {
       nonConformityCount += 1;
@@ -97,25 +161,39 @@ export function calculateAssessmentResults(domains, questions, answers) {
       if (q.isMandatory) {
         mandatoryUnpassed += 1;
         domStat.mandatoryUnpassed += 1;
-        unpassedMandatoryItems.push({ ...q, answer: 0 });
+        const gapItem = { ...q, answer: 0 };
+        unpassedMandatoryItems.push(gapItem);
+        domStat.unpassedMandatoryItems.push(gapItem);
       } else {
-        gapBestPracticeItems.push({ ...q, answer: 0 });
+        const bpItem = { ...q, answer: 0 };
+        gapBestPracticeItems.push(bpItem);
+        domStat.gapBestPracticeItems.push(bpItem);
       }
     }
   }
 
   const domainResults = domains.map((dom) => {
     const stat = domainMap[dom.id];
-    const pct = stat.maxScore > 0 ? (stat.score / stat.maxScore) * 100 : null;
+    const pct = stat.maxScore > 0 ? Number(((stat.score / stat.maxScore) * 100).toFixed(2)) : null;
+    const isComplete = stat.unanswered === 0;
+    const hasAnyAnswer = stat.answered > 0;
     return {
       ...stat,
-      percentage: pct !== null ? Number(pct.toFixed(2)) : null,
+      isComplete,
+      hasAnyAnswer,
+      percentage: pct,
       chartScore: pct !== null ? Number(pct.toFixed(1)) : 0,
+      tier: evaluateDomainTier(stat, pct ?? 0),
     };
   });
 
+  const completedDomains = domainResults.filter((d) => d.isComplete);
+  const completedDomainsCount = completedDomains.length;
+  const evaluatedDomains = domainResults.filter((d) => d.hasAnyAnswer);
+
   const totalQuestions = questions.length;
   const unansweredCount = totalQuestions - totalAnswered;
+  const isFullAssessment = unansweredCount === 0;
   const overallPercentage =
     maxPossibleScore > 0 ? Number(((totalScore / maxPossibleScore) * 100).toFixed(2)) : 0;
 
@@ -124,7 +202,7 @@ export function calculateAssessmentResults(domains, questions, answers) {
   let tierSubtitle = `เหลือข้อที่ยังไม่ได้ตอบอีก ${unansweredCount} ข้อ`;
   let tierColor = 'slate';
 
-  if (unansweredCount === 0) {
+  if (isFullAssessment) {
     if (maxPossibleScore === 0) {
       tierCode = 'ALL_NA';
       tierTitle = 'ไม่สามารถคำนวณคะแนนได้ (เลือก N/A ทุกข้อ)';
@@ -138,12 +216,14 @@ export function calculateAssessmentResults(domains, questions, answers) {
     } else if (overallPercentage >= 90) {
       tierCode = 'TIER_1';
       tierTitle = 'ผ่านเกณฑ์ระดับสูงสุด: PDPA Certificate และเครื่องหมายรับรอง';
-      tierSubtitle = 'ปฏิบัติตามข้อที่กฎหมายกำหนดครบ 100% และได้คะแนนรวมตั้งแต่ร้อยละ 90 ขึ้นไป (Certification Mark)';
+      tierSubtitle =
+        'ปฏิบัติตามข้อที่กฎหมายกำหนดครบ 100% และได้คะแนนรวมตั้งแต่ร้อยละ 90 ขึ้นไป (Certification Mark)';
       tierColor = 'emerald';
     } else if (overallPercentage >= 80) {
       tierCode = 'TIER_2';
       tierTitle = 'ระดับผ่านการรับรอง: PDPA Compliance Certificate';
-      tierSubtitle = 'ปฏิบัติตามข้อที่กฎหมายกำหนดครบ 100% และได้คะแนนรวมร้อยละ 80–89.99 (หากเพิ่มข้อแนวปฏิบัติที่ดีให้ถึง 90% จะได้รับเครื่องหมายรับรอง)';
+      tierSubtitle =
+        'ปฏิบัติตามข้อที่กฎหมายกำหนดครบ 100% และได้คะแนนรวมร้อยละ 80–89.99 (หากเพิ่มข้อแนวปฏิบัติที่ดีให้ถึง 90% จะได้รับเครื่องหมายรับรอง)';
       tierColor = 'blue';
     } else {
       tierCode = 'FAIL_SCORE';
@@ -151,12 +231,24 @@ export function calculateAssessmentResults(domains, questions, answers) {
       tierSubtitle = 'คะแนนรวมต่ำกว่าเกณฑ์ขั้นต่ำร้อยละ 80 ควรวางแผนยกระดับในด้านที่ได้คะแนนน้อย';
       tierColor = 'amber';
     }
+  } else if (completedDomainsCount > 0) {
+    tierCode = 'PARTIAL_DOMAINS';
+    tierTitle = `ผลประเมินรายด้าน (ประเมินครบแล้ว ${completedDomainsCount} จาก 10 ด้าน)`;
+    tierSubtitle =
+      mandatoryUnpassed > 0
+        ? `ในด้านที่ประเมินแล้วพบข้อที่กฎหมายกำหนดที่ยังไม่ผ่าน ${mandatoryUnpassed} ข้อ • สามารถประเมินด้านที่เหลือต่อให้ครบ 128 ข้อเพื่อดูระดับการรับรองรวม`
+        : 'ผ่านข้อบังคับกฎหมายครบทุกข้อในด้านที่ประเมินแล้ว • สามารถประเมินด้านที่เหลือต่อให้ครบ 128 ข้อเพื่อดูระดับการรับรองรวม';
+    tierColor = mandatoryUnpassed > 0 ? 'amber' : 'blue';
   }
 
-  // Strengths & Priority Gaps (evaluated domains only)
-  const scoredDomains = domainResults.filter((d) => d.percentage !== null);
-  const sortedDesc = [...scoredDomains].sort((a, b) => b.percentage - a.percentage);
-  const sortedAsc = [...scoredDomains].sort((a, b) => a.percentage - b.percentage);
+  // Strengths & Priority Gaps (prioritize completed domains; fallback to any evaluated)
+  const scoredCompleted = completedDomains.filter((d) => d.percentage !== null);
+  const scoredPool =
+    scoredCompleted.length > 0
+      ? scoredCompleted
+      : domainResults.filter((d) => d.percentage !== null);
+  const sortedDesc = [...scoredPool].sort((a, b) => b.percentage - a.percentage);
+  const sortedAsc = [...scoredPool].sort((a, b) => a.percentage - b.percentage);
 
   const strongestDomains = sortedDesc.slice(0, 3);
   const weakestDomains = sortedAsc.slice(0, 3);
@@ -165,6 +257,10 @@ export function calculateAssessmentResults(domains, questions, answers) {
     totalQuestions,
     totalAnswered,
     unansweredCount,
+    isFullAssessment,
+    completedDomains,
+    completedDomainsCount,
+    evaluatedDomainsCount: evaluatedDomains.length,
     completionRate: Number(((totalAnswered / totalQuestions) * 100).toFixed(1)),
     totalScore,
     maxPossibleScore,
@@ -177,6 +273,7 @@ export function calculateAssessmentResults(domains, questions, answers) {
     },
     mandatory: {
       total: mandatoryTotal,
+      evaluated: mandatoryEvaluated,
       passed: mandatoryPassed,
       unpassed: mandatoryUnpassed,
       unpassedItems: unpassedMandatoryItems,

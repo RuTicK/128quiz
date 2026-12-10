@@ -17,7 +17,11 @@ export function isWebhookConfigured() {
 export function buildSubmissionPayload({ submissionId, demographics, results, answers }) {
   const domainScores = {};
   for (const d of results.domainResults) {
-    domainScores[String(d.id)] = d.percentage !== null ? `${d.percentage}%` : 'N/A';
+    if (!d.hasAnyAnswer) {
+      domainScores[String(d.id)] = 'ยังไม่ประเมิน';
+    } else {
+      domainScores[String(d.id)] = d.percentage !== null ? `${d.percentage}%` : 'N/A';
+    }
   }
 
   return {

@@ -9,6 +9,7 @@ import {
   Send,
   Sparkles,
   Clock,
+  BarChart3,
 } from 'lucide-react';
 import QuestionCard from './QuestionCard';
 
@@ -20,6 +21,7 @@ export default function AssessmentWizard({
   onSelectDomain,
   onAnswer,
   onSubmitAssessment,
+  onViewDomainResult,
   isSubmitting,
 }) {
   const [showUnansweredOnly, setShowUnansweredOnly] = useState(false);
@@ -150,33 +152,48 @@ export default function AssessmentWizard({
         </div>
 
         {/* Mobile Quick Action Row */}
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
           <span className="text-slate-600">
             เสร็จแล้ว <strong className="text-slate-900">{completedDomainsCount}/10</strong> ด้าน
             {totalUnanswered > 0 && (
               <span className="ml-1.5 text-slate-400">• ~{remainingMinutes} นาที</span>
             )}
           </span>
-          {totalUnanswered === 0 ? (
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={onSubmitAssessment}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
-            >
-              <Send className="h-3.5 w-3.5" />
-              ส่งแบบประเมิน
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={jumpToFirstUnanswered}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"
-            >
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              ไปข้อที่ยังไม่ตอบ ({totalUnanswered})
-            </button>
-          )}
+          <div className="flex items-center gap-1.5">
+            {totalUnanswered === 0 ? (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={onSubmitAssessment}
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <Send className="h-3.5 w-3.5" />
+                ดูสรุปผลรวม
+              </button>
+            ) : (
+              <>
+                {completedDomainsCount > 0 && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => onViewDomainResult(null)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                    ดูผล ({completedDomainsCount} ด้าน)
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={jumpToFirstUnanswered}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  ข้อที่ขาด ({totalUnanswered})
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -250,7 +267,7 @@ export default function AssessmentWizard({
             </nav>
 
             {/* Quick Summary / Submit Box in Sidebar */}
-            <div className="mt-4 border-t border-slate-100 pt-4">
+            <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
               {totalUnanswered === 0 ? (
                 <button
                   type="button"
@@ -262,14 +279,27 @@ export default function AssessmentWizard({
                   {isSubmitting ? 'กำลังประมวลผล...' : 'ส่งแบบประเมินและดูคะแนน'}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={jumpToFirstUnanswered}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>ไปยังข้อที่ยังไม่ได้ตอบ ({totalUnanswered} ข้อ)</span>
-                </button>
+                <>
+                  {completedDomainsCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => onViewDomainResult(null)}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      <BarChart3 className="h-4 w-4 shrink-0" />
+                      <span>ดูผลคะแนนที่ประเมินแล้ว ({completedDomainsCount}/10 ด้าน)</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={jumpToFirstUnanswered}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>ไปยังข้อที่ยังไม่ได้ตอบ ({totalUnanswered} ข้อ)</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -343,6 +373,28 @@ export default function AssessmentWizard({
                 }}
               />
             </div>
+
+            {/* Instant Per-Domain Result CTA when this domain is complete */}
+            {currentStat.isComplete && (
+              <div className="mt-4 flex flex-col justify-between gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    ตอบครบทั้ง {currentStat.total} ข้อในด้านที่ {currentDomain.id} แล้ว!
+                    สามารถดูผลคะแนนของด้านนี้ได้ทันที
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => onViewDomainResult(currentDomain.id)}
+                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  ดูผลคะแนนด้านที่ {currentDomain.id}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Question Cards List */}
@@ -401,19 +453,32 @@ export default function AssessmentWizard({
               </div>
 
               {!isLast ? (
-                <button
-                  type="button"
-                  onClick={() => handleDomainChange(domains[currentIdx + 1].id)}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] sm:flex-initial sm:px-5"
-                >
-                  <span className="truncate sm:hidden">
-                    ด้านถัดไป ({domains[currentIdx + 1].id}/10)
-                  </span>
-                  <span className="hidden sm:inline">
-                    ด้านถัดไป ({domains[currentIdx + 1].id}. {domains[currentIdx + 1].shortTh})
-                  </span>
-                  <ChevronRight className="h-4 w-4 shrink-0" />
-                </button>
+                <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
+                  {currentStat.isComplete && (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => onViewDomainResult(currentDomain.id)}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] sm:px-4 sm:text-sm"
+                    >
+                      <BarChart3 className="h-4 w-4 shrink-0" />
+                      <span>ดูผลด้านนี้</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDomainChange(domains[currentIdx + 1].id)}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] sm:flex-initial sm:px-5"
+                  >
+                    <span className="truncate sm:hidden">
+                      ถัดไป ({domains[currentIdx + 1].id}/10)
+                    </span>
+                    <span className="hidden sm:inline">
+                      ด้านถัดไป ({domains[currentIdx + 1].id}. {domains[currentIdx + 1].shortTh})
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0" />
+                  </button>
+                </div>
               ) : totalUnanswered === 0 ? (
                 <button
                   type="button"
@@ -428,16 +493,35 @@ export default function AssessmentWizard({
                   </span>
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={jumpToFirstUnanswered}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98] sm:flex-initial sm:px-5 sm:text-sm"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span className="truncate">
-                    เหลือ {totalUnanswered} ข้อ — ไปข้อที่ขาด
-                  </span>
-                </button>
+                <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
+                  {completedDomainsCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        onViewDomainResult(currentStat.isComplete ? currentDomain.id : null)
+                      }
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] sm:px-4 sm:text-sm"
+                    >
+                      <BarChart3 className="h-4 w-4 shrink-0" />
+                      <span>
+                        {currentStat.isComplete
+                          ? 'ดูผลด้านนี้'
+                          : `ดูผล (${completedDomainsCount} ด้าน)`}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={jumpToFirstUnanswered}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98] sm:flex-initial sm:px-5 sm:text-sm"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      เหลือ {totalUnanswered} ข้อ — ไปข้อที่ขาด
+                    </span>
+                  </button>
+                </div>
               )}
             </div>
           </div>

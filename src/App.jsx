@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef, lazy, Suspense } from 'react';
 import questionBank from './data/questions.json';
+import { PRIVACY_NOTICE_URL } from './data/demographics';
 import Header from './components/Header';
 import AdBanner from './components/AdBanner';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -49,9 +50,11 @@ export default function App() {
   const [lastSavedAt, setLastSavedAt] = useState(() => initialSaved?.lastSavedAt || null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resultScope, setResultScope] = useState(() => initialSaved?.resultScope ?? null);
   const [sheetSyncStatus, setSheetSyncStatus] = useState(
     () => initialSaved?.sheetSyncStatus || 'idle'
   );
+  const lastSubmittedSignatureRef = useRef(initialSaved?.lastSubmittedSignature || '');
 
   const results = useMemo(
     () => calculateAssessmentResults(domains, questions, answers),
@@ -72,12 +75,23 @@ export default function App() {
       demographics,
       answers,
       currentDomainId,
+      resultScope,
       submissionId,
       submittedAt,
       sheetSyncStatus,
+      lastSubmittedSignature: lastSubmittedSignatureRef.current,
     });
     if (ts) setLastSavedAt(ts);
-  }, [step, demographics, answers, currentDomainId, submissionId, submittedAt, sheetSyncStatus]);
+  }, [
+    step,
+    demographics,
+    answers,
+    currentDomainId,
+    resultScope,
+    submissionId,
+    submittedAt,
+    sheetSyncStatus,
+  ]);
 
   const handleStart = useCallback((formData) => {
     setDemographics(formData);
@@ -102,7 +116,11 @@ export default function App() {
   }, []);
 
   const sendPayloadToSheet = useCallback(
-    async (subId) => {
+    async (subId, forceSend = false) => {
+      const signature = JSON.stringify({ demographics, answers });
+      if (!forceSend && signature === lastSubmittedSignatureRef.current && sheetSyncStatus === 'sent') {
+        return;
+      }
       setSheetSyncStatus('sending');
       const payload = buildSubmissionPayload({
         submissionId: subId,
@@ -112,23 +130,35 @@ export default function App() {
       });
       const res = await submitToGoogleSheet(payload);
       setSheetSyncStatus(res.status);
+      if (res.status === 'sent') {
+        lastSubmittedSignatureRef.current = signature;
+      }
     },
-    [demographics, results, answers]
+    [demographics, results, answers, sheetSyncStatus]
+  );
+
+  const openResultView = useCallback(
+    async (domainIdOrNull = null) => {
+      if (results.totalAnswered === 0) return;
+      setIsSubmitting(true);
+      const nowIso = new Date().toISOString();
+      const subId = submissionId || generateSubmissionId();
+      setSubmissionId(subId);
+      setSubmittedAt(nowIso);
+      setResultScope(domainIdOrNull);
+      setStep('result');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      await sendPayloadToSheet(subId);
+      setIsSubmitting(false);
+    },
+    [results.totalAnswered, submissionId, sendPayloadToSheet]
   );
 
   const handleSubmitAssessment = useCallback(async () => {
     if (results.unansweredCount > 0) return;
-    setIsSubmitting(true);
-    const nowIso = new Date().toISOString();
-    const subId = submissionId || generateSubmissionId();
-    setSubmissionId(subId);
-    setSubmittedAt(nowIso);
-    setStep('result');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    await sendPayloadToSheet(subId);
-    setIsSubmitting(false);
-  }, [results.unansweredCount, submissionId, sendPayloadToSheet]);
+    await openResultView(null);
+  }, [results.unansweredCount, openResultView]);
 
   const handleReset = useCallback(() => {
     const confirmed = window.confirm(
@@ -145,10 +175,12 @@ export default function App() {
       department: '',
     });
     setCurrentDomainId(1);
+    setResultScope(null);
     setSubmissionId(generateSubmissionId());
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
+    lastSubmittedSignatureRef.current = '';
     setStep('welcome');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -157,10 +189,12 @@ export default function App() {
     clearSavedState();
     setAnswers({});
     setCurrentDomainId(1);
+    setResultScope(null);
     setSubmissionId(generateSubmissionId());
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
+    lastSubmittedSignatureRef.current = '';
   }, []);
 
   return (
@@ -201,6 +235,7 @@ export default function App() {
             onSelectDomain={setCurrentDomainId}
             onAnswer={handleAnswer}
             onSubmitAssessment={handleSubmitAssessment}
+            onViewDomainResult={openResultView}
             isSubmitting={isSubmitting}
           />
         )}
@@ -218,9 +253,14 @@ export default function App() {
               submittedAt={submittedAt}
               demographics={demographics}
               results={results}
+              selectedDomainId={resultScope}
+              onSelectResultScope={setResultScope}
               sheetSyncStatus={sheetSyncStatus}
-              onRetrySync={() => sendPayloadToSheet(submissionId)}
+              onRetrySync={() => sendPayloadToSheet(submissionId, true)}
               onBackToEdit={() => {
+                if (resultScope !== null) {
+                  setCurrentDomainId(resultScope);
+                }
                 setStep('assessment');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -229,6 +269,25 @@ export default function App() {
           </Suspense>
         )}
       </div>
+
+      {/* Subtle Site Footer with Privacy Notice link (hidden in print & avoids fixed mobile bar during assessment) */}
+      {step !== 'result' && (
+        <footer
+          className={`border-t border-slate-200/70 bg-white/70 px-4 py-3 text-center text-[11px] text-slate-500 no-print ${
+            step === 'assessment' ? 'mb-20 lg:mb-0' : ''
+          }`}
+        >
+          <span>แบบประเมินความพร้อมมาตรฐาน PDPA (128 ข้อ) • </span>
+          <a
+            href={PRIVACY_NOTICE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
+          >
+            ประกาศความเป็นส่วนตัว (Privacy Notice)
+          </a>
+        </footer>
+      )}
     </div>
   );
 }

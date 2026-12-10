@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  PRIVACY_NOTICE_URL,
   BUSINESS_TYPES,
   BUSINESS_TYPE_GROUPS,
   TSIC_CATEGORIES,
@@ -231,14 +232,14 @@ export default function WelcomeScreen({
                 )}
               </div>
 
-              {/* Organization Size (Revenue-based per PDPC / SME Ministerial Regulation) */}
+              {/* Organization Size (SME Criteria only) */}
               <div>
                 <label
                   htmlFor="orgSize"
                   className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-slate-800"
                 >
                   <Users className="h-4 w-4 text-brand-600" />
-                  ขนาดองค์กร (เกณฑ์รายได้ต่อปีตาม สคส.) <span className="text-rose-500">*</span>
+                  ขนาดองค์กร (ตามเกณฑ์ SME) <span className="text-rose-500">*</span>
                 </label>
                 <select
                   id="orgSize"
@@ -250,7 +251,7 @@ export default function WelcomeScreen({
                       : 'border-slate-300 focus:border-brand-500'
                   }`}
                 >
-                  <option value="">-- เลือกขนาดองค์กรตามรายได้ต่อปี --</option>
+                  <option value="">-- เลือกขนาดองค์กรตามเกณฑ์ SME --</option>
                   {ORG_SIZES.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
@@ -258,7 +259,7 @@ export default function WelcomeScreen({
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-slate-500">
-                  อ้างอิงเกณฑ์รายได้ตามประกาศ สคส. และกฎกระทรวง SMEs พ.ศ. 2562
+                  อ้างอิงเกณฑ์รายได้ต่อปีของวิสาหกิจขนาดกลางและขนาดย่อม (SME / สสว.)
                 </p>
                 {touched && !form.orgSize && (
                   <p className="mt-1 text-xs text-rose-600">กรุณาเลือกขนาดองค์กร</p>
@@ -328,12 +329,25 @@ export default function WelcomeScreen({
               </div>
             </div>
 
-            {/* Privacy assurance box */}
+            {/* Privacy assurance box + small Privacy Notice link */}
             <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              <span>
-                เมื่อทำครบ 128 ข้อ ระบบจะบันทึกเฉพาะคะแนนและข้อมูลกลุ่มธุรกิจข้างต้นเพื่อวิเคราะห์เชิงสถิติ
-              </span>
+              <div className="space-y-1">
+                <p>
+                  ระบบจะบันทึกเฉพาะคะแนนและข้อมูลบริบทองค์กรข้างต้นเพื่อวิเคราะห์เชิงสถิติ โดยสามารถประเมินแยกทีละด้านได้ทันที
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  ศึกษารายละเอียดเพิ่มเติมได้ที่{' '}
+                  <a
+                    href={PRIVACY_NOTICE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
+                  >
+                    ประกาศความเป็นส่วนตัว (Privacy Notice)
+                  </a>
+                </p>
+              </div>
             </div>
 
             <button
