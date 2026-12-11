@@ -1,6 +1,12 @@
 // Runtime Configuration สำหรับ Server บริษัท
-// สามารถแก้ไข URL ของ Google Apps Script Webhook ที่นี่ได้โดยตรงหลังวางไฟล์ dist/ บนเซิร์ฟเวอร์
-// โดยไม่ต้องรัน npm run build ใหม่ (หากเว้นว่างไว้ ระบบจะใช้ค่า VITE_GAS_WEBHOOK_URL จากตอน Build แทน)
+// สามารถแก้ไขค่าเหล่านี้บนเซิร์ฟเวอร์ได้โดยตรงใน dist/config.js โดยไม่ต้องรัน npm run build ใหม่
 window.__APP_CONFIG__ = {
+  // URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec)
   GAS_WEBHOOK_URL: '',
+
+  // Cloudflare Turnstile Site Key (ป้องกันบอทยิงตรงเข้า Google Apps Script)
+  TURNSTILE_SITE_KEY: '',
+
+  // URL ประกาศความเป็นส่วนตัวของบริษัท (รองรับเฉพาะ https://... หรือพาธภายในเว็บ เช่น /privacy.html)
+  PRIVACY_NOTICE_URL: 'https://dbcgroup.asia/privacy-notice-training-other-activities/',
 };

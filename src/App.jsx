@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, useCallback, useRef, lazy, Suspense } from 'react';
 import questionBank from './data/questions.json';
-import { PRIVACY_NOTICE_URL } from './data/demographics';
 import Header from './components/Header';
 import AdBanner from './components/AdBanner';
 import WelcomeScreen from './components/WelcomeScreen';
 import AssessmentWizard from './components/AssessmentWizard';
+import PrivacyNoticeLink from './components/PrivacyNoticeLink';
 
 const ResultDashboard = lazy(() => import('./components/ResultDashboard'));
 import {
@@ -54,6 +54,7 @@ export default function App() {
   const [sheetSyncStatus, setSheetSyncStatus] = useState(
     () => initialSaved?.sheetSyncStatus || 'idle'
   );
+  const [sheetSyncError, setSheetSyncError] = useState('');
   const lastSubmittedSignatureRef = useRef(initialSaved?.lastSubmittedSignature || '');
 
   const results = useMemo(
@@ -122,19 +123,20 @@ export default function App() {
         return;
       }
       setSheetSyncStatus('sending');
+      setSheetSyncError('');
       const payload = buildSubmissionPayload({
         submissionId: subId,
         demographics,
-        results,
         answers,
       });
       const res = await submitToGoogleSheet(payload);
       setSheetSyncStatus(res.status);
+      setSheetSyncError(res.status === 'error' ? res.message || '' : '');
       if (res.status === 'sent') {
         lastSubmittedSignatureRef.current = signature;
       }
     },
-    [demographics, results, answers, sheetSyncStatus]
+    [demographics, answers, sheetSyncStatus]
   );
 
   const openResultView = useCallback(
@@ -180,6 +182,7 @@ export default function App() {
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
+    setSheetSyncError('');
     lastSubmittedSignatureRef.current = '';
     setStep('welcome');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -194,6 +197,7 @@ export default function App() {
     setSubmittedAt(null);
     setLastSavedAt(null);
     setSheetSyncStatus('idle');
+    setSheetSyncError('');
     lastSubmittedSignatureRef.current = '';
   }, []);
 
@@ -256,6 +260,7 @@ export default function App() {
               selectedDomainId={resultScope}
               onSelectResultScope={setResultScope}
               sheetSyncStatus={sheetSyncStatus}
+              sheetSyncError={sheetSyncError}
               onRetrySync={() => sendPayloadToSheet(submissionId, true)}
               onBackToEdit={() => {
                 if (resultScope !== null) {
@@ -278,14 +283,7 @@ export default function App() {
           }`}
         >
           <span>แบบประเมินความพร้อมมาตรฐาน PDPA (128 ข้อ) • </span>
-          <a
-            href={PRIVACY_NOTICE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
-          >
-            ประกาศความเป็นส่วนตัว (Privacy Notice)
-          </a>
+          <PrivacyNoticeLink />
         </footer>
       )}
     </div>

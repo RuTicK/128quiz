@@ -15,7 +15,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  PRIVACY_NOTICE_URL,
   BUSINESS_TYPES,
   BUSINESS_TYPE_GROUPS,
   TSIC_CATEGORIES,
@@ -24,6 +23,7 @@ import {
   DEPARTMENTS,
 } from '../data/demographics';
 import { formatThaiDateTime } from '../utils/storage';
+import PrivacyNoticeLink from './PrivacyNoticeLink';
 
 const VALID_ORG_SIZE_VALUES = new Set(ORG_SIZES.map((item) => item.value));
 
@@ -155,8 +155,8 @@ export default function WelcomeScreen({
                 ระบุข้อมูลบริบทองค์กรก่อนเริ่มทำ
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                ข้อมูลด้านล่างใช้เพื่อการวิเคราะห์ภาพรวมตามกลุ่มอุตสาหกรรมเท่านั้น{' '}
-                <strong className="text-slate-700">ไม่มีการเก็บข้อมูลที่ระบุตัวบุคคล</strong>
+                ข้อมูลบริบทองค์กรด้านล่างใช้เพื่อการวิเคราะห์ภาพรวมเชิงสถิติเท่านั้น{' '}
+                <strong className="text-slate-700">ไม่เก็บชื่อ อีเมล หรือข้อมูลติดต่อ</strong>
               </p>
             </div>
 
@@ -337,15 +337,7 @@ export default function WelcomeScreen({
                   ระบบจะบันทึกเฉพาะคะแนนและข้อมูลบริบทองค์กรข้างต้นเพื่อวิเคราะห์เชิงสถิติ โดยสามารถประเมินแยกทีละด้านได้ทันที
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  ศึกษารายละเอียดเพิ่มเติมได้ที่{' '}
-                  <a
-                    href={PRIVACY_NOTICE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
-                  >
-                    ประกาศความเป็นส่วนตัว (Privacy Notice)
-                  </a>
+                  <PrivacyNoticeLink prefixText="ศึกษารายละเอียดเพิ่มเติมได้ที่ " />
                 </p>
               </div>
             </div>
@@ -369,9 +361,9 @@ export default function WelcomeScreen({
                 <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">ไม่เก็บข้อมูลส่วนบุคคล</h3>
+                <h3 className="text-sm font-bold text-slate-900">ไม่เก็บชื่อหรือข้อมูลติดต่อ</h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  ไม่ต้องสมัครสมาชิก ไม่เก็บชื่อหรืออีเมล เก็บเฉพาะสถิติตามกลุ่มธุรกิจ
+                  ไม่ต้องสมัครสมาชิก ไม่เก็บชื่อ อีเมล หรือเบอร์โทร เก็บเฉพาะบริบทองค์กร 5 รายการและคะแนนเชิงสถิติ
                 </p>
               </div>
             </div>

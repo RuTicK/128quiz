@@ -3,8 +3,19 @@
 # ปิดการแสดงรายชื่อไฟล์ในโฟลเดอร์ (Prevent Directory Listing)
 Options -Indexes
 
-# บล็อกการเข้าถึงไฟล์ซ่อนและไฟล์ตั้งค่าภายใน (.env, .git, .htaccess)
+# บล็อกการเข้าถึงไฟล์ซ่อน (.env, .git, .htaccess, .DS_Store)
 <FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# บล็อกไฟล์ที่ไม่ควรเผยแพร่ต่อสาธารณะ (source maps, docs, scripts, backups)
+<FilesMatch "\.(map|md|gs|bak|log|sh|ts)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -25,8 +36,10 @@ Options -Indexes
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+  # CSP เข้มงวด (Self-hosted font, อนุญาตเฉพาะ GAS Webhook และ Cloudflare Turnstile)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
   # เปิดใช้งาน HSTS เมื่อยืนยันว่าโดเมนเปิด HTTPS สมบูรณ์แล้ว:
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
@@ -35,8 +48,8 @@ Options -Indexes
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 
-  # แคชไฟล์ build assets ระยะยาว (ชื่อไฟล์มี hash เปลี่ยนทุกครั้งที่ build)
-  <FilesMatch "\.(js|css)$">
+  # แคชไฟล์ build assets และ self-hosted fonts ระยะยาว (ชื่อไฟล์มี hash เปลี่ยนทุกครั้งที่ build)
+  <FilesMatch "\.(js|css|woff2|woff)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
@@ -46,5 +59,5 @@ Options -Indexes
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml font/woff2
 </IfModule>

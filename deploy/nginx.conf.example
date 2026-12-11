@@ -1,6 +1,14 @@
 # ตัวอย่างการตั้งค่า Nginx สำหรับติดตั้งเว็บ PDPA 128 Assessment บน Server บริษัท
 # นำไฟล์ทั้งหมดจากโฟลเดอร์ dist/ ไปวางไว้ที่ /var/www/pdpa-128-quiz (หรือพาธที่ต้องการ)
 
+# กำหนด Cache-Control แยกตามพาธผ่าน map เพื่อไม่ให้ add_header ใน location ทับ Security Headers ระดับ server
+map $uri $pdpa_cache_control {
+    default                                 "no-cache";
+    ~*^/(index\.html|config\.js)$           "no-cache, no-store, must-revalidate";
+    ~*^/assets/                             "public, max-age=31536000, immutable";
+    ~*^/banners/                            "public, max-age=86400";
+}
+
 server {
     listen 80;
     server_name your-domain.com;
@@ -18,38 +26,31 @@ server {
     root /var/www/pdpa-128-quiz;
     index index.html;
 
-    # Security Headers
+    # Security Headers (ส่งทุก response โดยไม่ถูก location ทับ)
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Cache-Control $pdpa_cache_control always;
 
-    # บล็อกการเข้าถึงไฟล์ซ่อน (.htaccess, .env, .git)
+    # บล็อกการเข้าถึงไฟล์ซ่อน (.htaccess, .env, .git, .DS_Store) และไฟล์ไม่พึงประสงค์
     location ~ /\. {
         deny all;
+        return 404;
+    }
+
+    location ~* \.(map|md|gs|bak|log|sh)$ {
+        deny all;
+        return 404;
     }
 
     # Gzip Compression
     gzip on;
-    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml font/woff2;
     gzip_min_length 1024;
-
-    # ไม่แคช index.html และ config.js เพื่อให้ผู้ใช้ได้เวอร์ชันล่าสุดเสมอ
-    location ~* ^/(index\.html|config\.js)$ {
-        add_header Cache-Control "no-cache, no-store, must-revalidate" always;
-    }
-
-    # แคชไฟล์ build assets ระยะยาว
-    location /assets/ {
-        add_header Cache-Control "public, max-age=31536000, immutable" always;
-    }
-
-    # แคชรูป Banner 1 วัน
-    location /banners/ {
-        add_header Cache-Control "public, max-age=86400" always;
-    }
 
     # SPA Routing Fallback
     location / {

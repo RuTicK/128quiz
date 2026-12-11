@@ -31,8 +31,8 @@ import {
   Network,
 } from 'lucide-react';
 import { formatThaiDateTime } from '../utils/storage';
-import { PRIVACY_NOTICE_URL } from '../data/demographics';
 import AdBanner from './AdBanner';
+import PrivacyNoticeLink from './PrivacyNoticeLink';
 
 const TIER_STYLES = {
   emerald: {
@@ -85,6 +85,7 @@ export default function ResultDashboard({
   selectedDomainId,
   onSelectResultScope,
   sheetSyncStatus,
+  sheetSyncError,
   onRetrySync,
   onBackToEdit,
   onReset,
@@ -246,7 +247,7 @@ export default function ResultDashboard({
             <Database className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>
               บันทึกผลการประเมินเรียบร้อยแล้ว (รหัสอ้างอิง:{' '}
-              <strong>{submissionId}</strong>) — ไม่มีการจัดเก็บข้อมูลส่วนบุคคลใดๆ
+              <strong>{submissionId}</strong>) — ไม่เก็บชื่อหรือข้อมูลติดต่อของผู้ทำแบบประเมิน
             </span>
           </div>
         )}
@@ -255,7 +256,8 @@ export default function ResultDashboard({
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                ไม่สามารถบันทึกผลการประเมินเข้าระบบได้ชั่วคราว แต่คุณสามารถดูและพิมพ์รายงานได้ทันที
+                {sheetSyncError ||
+                  'ไม่สามารถบันทึกผลการประเมินเข้าระบบได้ชั่วคราว แต่คุณสามารถดูและพิมพ์รายงานได้ทันที'}
               </span>
             </div>
             <button
@@ -908,21 +910,19 @@ export default function ResultDashboard({
       {/* Bottom Banner (Result page & bottom of downloadable PDF) */}
       <AdBanner slot="pdfBottom" />
 
-      {/* Footer Note + Privacy Notice link */}
+      {/* Footer Note + Shared-computer notice + Privacy Notice link */}
       <footer className="border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
         <p>
           แบบประเมินนี้จัดทำขึ้นเพื่อการประเมินความพร้อมเบื้องต้น (Self-Assessment) ตามเกณฑ์ประกาศ สคส. พ.ศ. 2569 •
-          ไม่มีการจัดเก็บข้อมูลส่วนบุคคลของผู้ทำแบบประเมิน
+          ไม่เก็บชื่อหรือข้อมูลติดต่อของผู้ทำแบบประเมิน
+        </p>
+        <p className="mt-1 text-[11px] text-slate-500 no-print">
+          หากใช้งานบนเครื่องสาธารณะหรือเครื่องที่ใช้ร่วมกัน แนะนำกดปุ่ม &quot;ทำแบบประเมินใหม่&quot; เพื่อล้างข้อมูลค้างในเบราว์เซอร์
         </p>
         <p className="mt-1">
-          <a
-            href={PRIVACY_NOTICE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
-          >
-            ประกาศความเป็นส่วนตัว (Privacy Notice)
-          </a>
+          <PrivacyNoticeLink
+            linkClassName="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
+          />
         </p>
       </footer>
     </div>

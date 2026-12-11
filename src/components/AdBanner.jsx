@@ -4,7 +4,7 @@ import { BANNERS } from '../data/banners';
 
 function isSafeHttpUrl(url) {
   if (!url || typeof url !== 'string') return false;
-  return /^https?:\/\//i.test(url.trim());
+  return /^https:\/\//i.test(url.trim());
 }
 
 function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
@@ -39,7 +39,7 @@ function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
         <a
           href={safeLink}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener noreferrer sponsored"
           className="block w-full focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
         >
           {imageNode}
