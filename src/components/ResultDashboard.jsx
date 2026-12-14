@@ -31,8 +31,10 @@ import {
   Network,
 } from 'lucide-react';
 import { formatThaiDateTime } from '../utils/storage';
+import { trackEvent } from '../utils/analytics';
 import AdBanner from './AdBanner';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
+import SocialBar from './SocialBar';
 
 const TIER_STYLES = {
   emerald: {
@@ -89,6 +91,7 @@ export default function ResultDashboard({
   onRetrySync,
   onBackToEdit,
   onOpenAbout,
+  onOpenCookieSettings,
   onReset,
 }) {
   const [showAllGaps, setShowAllGaps] = useState(false);
@@ -162,7 +165,10 @@ export default function ResultDashboard({
         <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              trackEvent('pdf_print', { scope: isSingleDomain ? `domain_${activeDomain.id}` : 'overall' });
+              window.print();
+            }}
             className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] sm:w-auto"
           >
             <Printer className="h-4 w-4" />
@@ -911,7 +917,13 @@ export default function ResultDashboard({
       {/* Bottom Banner (Result page & bottom of downloadable PDF) */}
       <AdBanner slot="pdfBottom" />
 
-      {/* Footer Note + Shared-computer notice + Privacy Notice link */}
+      {/* Privacy-First Social Share & DBC Group Follow Bar (hidden in print) */}
+      <SocialBar
+        title="ชวนเพื่อนหรือองค์กรอื่นร่วมประเมินความพร้อม PDPA"
+        subtitle="ปุ่มแชร์แบบ Privacy-First ไม่เปิดเผยคะแนนของคุณ และไม่ฝังคุกกี้ติดตามก่อนคลิก"
+      />
+
+      {/* Footer Note + Shared-computer notice + Privacy Notice & Cookie Settings links */}
       <footer className="border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
         <p>
           แบบประเมินนี้จัดทำขึ้นเพื่อการประเมินความพร้อมเบื้องต้น (Self-Assessment) ตามเกณฑ์ประกาศ สคส. พ.ศ. 2569 •
@@ -936,6 +948,18 @@ export default function ResultDashboard({
           <PrivacyNoticeLink
             linkClassName="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
           />
+          {onOpenCookieSettings && (
+            <>
+              <span className="no-print">•</span>
+              <button
+                type="button"
+                onClick={onOpenCookieSettings}
+                className="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700 no-print"
+              >
+                ตั้งค่าคุกกี้
+              </button>
+            </>
+          )}
         </p>
       </footer>
     </div>

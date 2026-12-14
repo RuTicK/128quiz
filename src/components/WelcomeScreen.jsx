@@ -24,6 +24,7 @@ import {
 } from '../data/demographics';
 import { formatThaiDateTime } from '../utils/storage';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
+import SocialBar from './SocialBar';
 
 const VALID_ORG_SIZE_VALUES = new Set(ORG_SIZES.map((item) => item.value));
 
@@ -418,6 +419,9 @@ export default function WelcomeScreen({
           </div>
         </div>
       </div>
+
+      {/* Privacy-First Social Share & DBC Group Follow Bar */}
+      <SocialBar className="mt-8" />
     </div>
   );
 }

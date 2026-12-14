@@ -52,8 +52,19 @@ npm run build
 ```js
 window.__APP_CONFIG__ = {
   GAS_WEBHOOK_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec',
-  TURNSTILE_SITE_KEY: '0x4AAAAAAA...', // Cloudflare Turnstile Site Key (เว้นว่างหากยังไม่ได้เปิดใช้)
+  TURNSTILE_SITE_KEY: '0x4AAAAAAA...', // Cloudflare Turnstile Site Key
   PRIVACY_NOTICE_URL: 'https://dbcgroup.asia/privacy-notice-training-other-activities/',
+  ANALYTICS: {
+    GA4_MEASUREMENT_ID: '', // เช่น 'G-XXXXXXXXXX' (โหลดเฉพาะเมื่อผู้ใช้ยอมรับคุกกี้ Analytics)
+    GTM_ID: '',             // เช่น 'GTM-XXXXXXX' (โหลดเฉพาะเมื่อผู้ใช้ยอมรับคุกกี้ Analytics)
+    META_PIXEL_ID: '',      // เช่น '123456789012345' (โหลดเฉพาะเมื่อผู้ใช้ยอมรับคุกกี้ Marketing)
+  },
+  BANNER_LINKS: {
+    'dpo-in-action': '',
+    'pdpa-in-action': '',
+    'pdpa-audit': '',
+    'banner-ads-website': '',
+  },
 };
 ```
 

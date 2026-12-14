@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BANNERS } from '../data/banners';
+import { trackEvent } from '../utils/analytics';
 
 function isSafeHttpsUrl(url) {
   if (!url || typeof url !== 'string') return false;
@@ -68,7 +69,12 @@ function BannerSlide({ item, defaultBgColor, width, height, eager = false, onLin
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label={item.alt || 'เปิดลิงก์แบนเนอร์'}
-          onClick={onLinkClick}
+          onClick={(e) => {
+            if (onLinkClick) onLinkClick(e);
+            if (!e.defaultPrevented) {
+              trackEvent('banner_click', { banner_id: item.id || item.linkKey || 'unknown' });
+            }
+          }}
           className="block w-full cursor-pointer transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
         >
           {imageNode}

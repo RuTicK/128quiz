@@ -5,7 +5,10 @@ import AdBanner from './components/AdBanner';
 import WelcomeScreen from './components/WelcomeScreen';
 import AssessmentWizard from './components/AssessmentWizard';
 import AboutUs from './components/AboutUs';
+import CookieConsent from './components/CookieConsent';
 import PrivacyNoticeLink from './components/PrivacyNoticeLink';
+import { loadConsent, saveConsent } from './utils/consent';
+import { applyConsentToTrackers, trackEvent } from './utils/analytics';
 
 const ResultDashboard = lazy(() => import('./components/ResultDashboard'));
 import {
@@ -57,7 +60,22 @@ export default function App() {
     () => initialSaved?.sheetSyncStatus || 'idle'
   );
   const [sheetSyncError, setSheetSyncError] = useState('');
+  const [cookieConsent, setCookieConsent] = useState(() => loadConsent());
+  const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
   const lastSubmittedSignatureRef = useRef(initialSaved?.lastSubmittedSignature || '');
+
+  // Apply stored or updated cookie consent strictly (Opt-In: zero scripts before consent)
+  useEffect(() => {
+    if (cookieConsent !== null) {
+      applyConsentToTrackers(cookieConsent);
+    }
+  }, [cookieConsent]);
+
+  const handleSaveCookieConsent = useCallback((prefs) => {
+    const saved = saveConsent(prefs);
+    setCookieConsent(saved);
+    applyConsentToTrackers(saved);
+  }, []);
 
   const results = useMemo(
     () => calculateAssessmentResults(domains, questions, answers),
@@ -100,6 +118,7 @@ export default function App() {
   const handleStart = useCallback((formData) => {
     setDemographics(formData);
     setStep('assessment');
+    trackEvent('assessment_start');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -152,12 +171,24 @@ export default function App() {
       setSubmittedAt(nowIso);
       setResultScope(domainIdOrNull);
       setStep('result');
+      trackEvent(
+        domainIdOrNull === null && results.isFullAssessment
+          ? 'assessment_complete'
+          : 'domain_evaluated',
+        { completed_domains: results.completedDomainsCount }
+      );
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       await sendPayloadToSheet(subId);
       setIsSubmitting(false);
     },
-    [results.totalAnswered, submissionId, sendPayloadToSheet]
+    [
+      results.totalAnswered,
+      results.isFullAssessment,
+      results.completedDomainsCount,
+      submissionId,
+      sendPayloadToSheet,
+    ]
   );
 
   const handleSubmitAssessment = useCallback(async () => {
@@ -298,6 +329,7 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onOpenAbout={handleOpenAbout}
+              onOpenCookieSettings={() => setIsCookieModalOpen(true)}
               onReset={handleReset}
             />
           </Suspense>
@@ -325,8 +357,25 @@ export default function App() {
             </>
           )}
           <PrivacyNoticeLink />
+          <span> • </span>
+          <button
+            type="button"
+            onClick={() => setIsCookieModalOpen(true)}
+            className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
+          >
+            ตั้งค่าคุกกี้
+          </button>
         </footer>
       )}
+
+      {/* PDPA Opt-In Cookie Banner & Settings Modal */}
+      <CookieConsent
+        consent={cookieConsent}
+        isSettingsOpen={isCookieModalOpen}
+        onOpenSettings={() => setIsCookieModalOpen(true)}
+        onCloseSettings={() => setIsCookieModalOpen(false)}
+        onSaveConsent={handleSaveCookieConsent}
+      />
     </div>
   );
 }

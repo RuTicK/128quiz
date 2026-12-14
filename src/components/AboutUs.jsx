@@ -351,9 +351,24 @@ export default function AboutUs({ onBack, hasSavedProgress, previousStep }) {
               </div>
               <div>
                 <div className="text-xs font-semibold text-slate-500">LINE Official Account & Facebook</div>
-                <div className="mt-0.5 font-semibold text-slate-900">
-                  LINE OA: <span className="text-emerald-700">@pdpathailand</span> • Facebook:{' '}
-                  <span>PDPA Thailand</span>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-slate-900">
+                  <a
+                    href="https://line.me/R/ti/p/@pdpathailand"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
+                  >
+                    LINE OA: @pdpathailand <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <span className="text-slate-300">•</span>
+                  <a
+                    href="https://www.facebook.com/PDPAThailand"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-brand-700 hover:underline"
+                  >
+                    Facebook: PDPA Thailand <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
               </div>
             </div>

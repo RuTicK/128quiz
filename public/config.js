@@ -10,6 +10,14 @@ window.__APP_CONFIG__ = {
   // URL ประกาศความเป็นส่วนตัวของบริษัท (รองรับเฉพาะ https://... หรือพาธภายในเว็บ เช่น /privacy.html)
   PRIVACY_NOTICE_URL: 'https://dbcgroup.asia/privacy-notice-training-other-activities/',
 
+  // เครื่องมือวิเคราะห์และการตลาด (โหลดเฉพาะเมื่อผู้ใช้กดยอมรับคุกกี้หมวดนั้นๆ ตามมาตรฐาน PDPA Opt-In 100%)
+  // เว้นว่างไว้ก่อนได้ เมื่อมี ID แล้วค่อยนำมาใส่ใน dist/config.js บนเซิร์ฟเวอร์ได้เลยโดยไม่ต้อง build ใหม่
+  ANALYTICS: {
+    GA4_MEASUREMENT_ID: '', // เช่น 'G-XXXXXXXXXX' (หมวด Analytics)
+    GTM_ID: '',             // เช่น 'GTM-XXXXXXX' (หมวด Analytics)
+    META_PIXEL_ID: '',      // เช่น '123456789012345' (หมวด Marketing)
+  },
+
   // ลิงก์ปลายทางของ Banner แต่ละอัน (ต้องขึ้นต้นด้วย https:// — แก้บนเซิร์ฟเวอร์ได้ทันทีโดยไม่ต้อง build ใหม่)
   // หากเว้นว่างไว้ แบนเนอร์นั้นจะแสดงเป็นรูปภาพปกติ (กดไม่ได้)
   BANNER_LINKS: {
@@ -17,5 +25,12 @@ window.__APP_CONFIG__ = {
     'pdpa-in-action': '',      // pdpa in action.png (Top Slider + PDF ด้านล่าง)
     'pdpa-audit': '',          // Audit.png (Top Slider + PDF ตรงกลาง)
     'banner-ads-website': '',  // Banner Ads - Website (1920 x 120 px).png (Top Slider)
+  },
+
+  // ลิงก์ช่องทางโซเชียลของ DBC Group (ต้องขึ้นต้นด้วย https://)
+  SOCIAL_LINKS: {
+    facebook: 'https://www.facebook.com/PDPAThailand',
+    line: 'https://line.me/R/ti/p/@pdpathailand',
+    website: 'https://dbcgroup.asia/',
   },
 };
