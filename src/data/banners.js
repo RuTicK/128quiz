@@ -5,7 +5,8 @@
  * 1. นำไฟล์รูปภาพขนาด 1920 × 200 px ไปวางในโฟลเดอร์ `public/banners/`
  * 2. เพิ่มหรือแก้ไขรายการใน array `items` ด้านล่าง
  *    - `imageUrl`: พาธไฟล์ เช่น encodeURI('./banners/ชื่อไฟล์.png')
- *    - `linkUrl`: (ไม่บังคับ) ลิงก์ปลายทางเมื่อคลิกแบนเนอร์
+ *    - `linkKey`: คีย์สำหรับตั้งลิงก์ใน `config.js` (`BANNER_LINKS`) เพื่อแก้ลิงก์บนเซิร์ฟเวอร์ได้ทันทีโดยไม่ต้อง build ใหม่
+ *    - `linkUrl`: (ไม่บังคับ) ลิงก์ปลายทางเริ่มต้นเมื่อคลิกแบนเนอร์ (ต้องขึ้นต้นด้วย https://)
  *    - `bgColor`: (ไม่บังคับ) สีพื้นหลังด้านข้างสำหรับหน้าจอกว้างกว่า 1920px
  */
 
@@ -20,6 +21,7 @@ export const BANNERS = {
     items: [
       {
         id: 'dpo-in-action',
+        linkKey: 'dpo-in-action',
         imageUrl: encodeURI('./banners/Dpo in action.png'),
         linkUrl: '',
         bgColor: '#043e74',
@@ -27,6 +29,7 @@ export const BANNERS = {
       },
       {
         id: 'pdpa-in-action',
+        linkKey: 'pdpa-in-action',
         imageUrl: encodeURI('./banners/pdpa in action.png'),
         linkUrl: '',
         bgColor: '#5c95bc',
@@ -34,6 +37,7 @@ export const BANNERS = {
       },
       {
         id: 'pdpa-audit',
+        linkKey: 'pdpa-audit',
         imageUrl: encodeURI('./banners/Audit.png'),
         linkUrl: '',
         bgColor: '#0b1e69',
@@ -41,6 +45,7 @@ export const BANNERS = {
       },
       {
         id: 'banner-ads-website',
+        linkKey: 'banner-ads-website',
         imageUrl: encodeURI('./banners/Banner Ads - Website (1920 x 120 px).png'),
         linkUrl: '',
         bgColor: '#4ba3c1',
@@ -59,6 +64,7 @@ export const BANNERS = {
     items: [
       {
         id: 'pdf-top-dpo',
+        linkKey: 'dpo-in-action',
         imageUrl: encodeURI('./banners/Dpo in action.png'),
         linkUrl: '',
         bgColor: '#043e74',
@@ -76,6 +82,7 @@ export const BANNERS = {
     items: [
       {
         id: 'pdf-middle-audit',
+        linkKey: 'pdpa-audit',
         imageUrl: encodeURI('./banners/Audit.png'),
         linkUrl: '',
         bgColor: '#0b1e69',
@@ -93,6 +100,7 @@ export const BANNERS = {
     items: [
       {
         id: 'pdf-bottom-pdpa',
+        linkKey: 'pdpa-in-action',
         imageUrl: encodeURI('./banners/pdpa in action.png'),
         linkUrl: '',
         bgColor: '#5c95bc',

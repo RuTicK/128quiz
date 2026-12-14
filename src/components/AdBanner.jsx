@@ -2,15 +2,42 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BANNERS } from '../data/banners';
 
-function isSafeHttpUrl(url) {
+function isSafeHttpsUrl(url) {
   if (!url || typeof url !== 'string') return false;
-  return /^https:\/\//i.test(url.trim());
+  const trimmed = url.trim();
+  if (!/^https:\/\/[^\s]+$/i.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
-function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
+function resolveBannerLink(item) {
+  const runtimeLinks =
+    typeof window !== 'undefined' ? window.__APP_CONFIG__?.BANNER_LINKS : null;
+
+  const candidates = [
+    item?.id && runtimeLinks && typeof runtimeLinks === 'object' ? runtimeLinks[item.id] : '',
+    item?.linkKey && runtimeLinks && typeof runtimeLinks === 'object'
+      ? runtimeLinks[item.linkKey]
+      : '',
+    item?.linkUrl || '',
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim()) {
+      return isSafeHttpsUrl(candidate) ? candidate.trim() : '';
+    }
+  }
+  return '';
+}
+
+function BannerSlide({ item, defaultBgColor, width, height, eager = false, onLinkClick }) {
   const desktopSrc = item.imageUrl?.trim();
   const mobileSrc = item.mobileImageUrl?.trim() || desktopSrc;
-  const safeLink = isSafeHttpUrl(item.linkUrl) ? item.linkUrl.trim() : '';
+  const safeLink = resolveBannerLink(item);
   const slideBg = item.bgColor || defaultBgColor || '#043e74';
 
   const imageNode = (
@@ -40,7 +67,9 @@ function BannerSlide({ item, defaultBgColor, width, height, eager = false }) {
           href={safeLink}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="block w-full focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
+          aria-label={item.alt || 'เปิดลิงก์แบนเนอร์'}
+          onClick={onLinkClick}
+          className="block w-full cursor-pointer transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-inset"
         >
           {imageNode}
         </a>
@@ -60,6 +89,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef(null);
+  const didSwipeRef = useRef(false);
 
   const count = items.length;
   const autoPlayMs = config?.autoPlayMs || 5000;
@@ -103,6 +133,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
   const handleTouchStart = (e) => {
     if (count <= 1) return;
     touchStartX.current = e.touches[0]?.clientX ?? null;
+    didSwipeRef.current = false;
     setIsPaused(true);
   };
 
@@ -111,11 +142,19 @@ export default function AdBanner({ slot = 'top', className = '' }) {
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const diff = touchStartX.current - endX;
     if (Math.abs(diff) > 40) {
+      didSwipeRef.current = true;
       if (diff > 0) goNext();
       else goPrev();
     }
     touchStartX.current = null;
     setIsPaused(false);
+  };
+
+  const handleSlideLinkClick = (e) => {
+    if (didSwipeRef.current) {
+      e.preventDefault();
+      didSwipeRef.current = false;
+    }
   };
 
   return (
@@ -142,6 +181,7 @@ export default function AdBanner({ slot = 'top', className = '' }) {
             width={config.width || 1920}
             height={config.height || 200}
             eager={idx === 0}
+            onLinkClick={handleSlideLinkClick}
           />
         ))}
       </div>
