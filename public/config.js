@@ -5,7 +5,7 @@ window.__APP_CONFIG__ = {
   GAS_WEBHOOK_URL: '',
 
   // Cloudflare Turnstile Site Key (ป้องกันบอทยิงตรงเข้า Google Apps Script)
-  TURNSTILE_SITE_KEY: '',
+  TURNSTILE_SITE_KEY: '0x4AAAAAAGuhEdqTeai7iw8Q',
 
   // URL ประกาศความเป็นส่วนตัวของบริษัท (รองรับเฉพาะ https://... หรือพาธภายในเว็บ เช่น /privacy.html)
   PRIVACY_NOTICE_URL: 'https://dbcgroup.asia/privacy-notice-training-other-activities/',
