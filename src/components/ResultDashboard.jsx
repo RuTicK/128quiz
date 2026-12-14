@@ -88,6 +88,7 @@ export default function ResultDashboard({
   sheetSyncError,
   onRetrySync,
   onBackToEdit,
+  onOpenAbout,
   onReset,
 }) {
   const [showAllGaps, setShowAllGaps] = useState(false);
@@ -919,7 +920,19 @@ export default function ResultDashboard({
         <p className="mt-1 text-[11px] text-slate-500 no-print">
           หากใช้งานบนเครื่องสาธารณะหรือเครื่องที่ใช้ร่วมกัน แนะนำกดปุ่ม &quot;ทำแบบประเมินใหม่&quot; เพื่อล้างข้อมูลค้างในเบราว์เซอร์
         </p>
-        <p className="mt-1">
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          {onOpenAbout && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenAbout}
+                className="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700 no-print"
+              >
+                เกี่ยวกับเรา (DBC Group)
+              </button>
+              <span className="no-print">•</span>
+            </>
+          )}
           <PrivacyNoticeLink
             linkClassName="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
           />

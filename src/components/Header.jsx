@@ -1,4 +1,4 @@
-import { ShieldCheck, RotateCcw, FileBarChart2 } from 'lucide-react';
+import { ShieldCheck, RotateCcw, FileBarChart2, Info } from 'lucide-react';
 
 export default function Header({
   step,
@@ -6,6 +6,7 @@ export default function Header({
   totalQuestions,
   onReset,
   onGoHome,
+  onOpenAbout,
 }) {
   const pct = totalQuestions > 0 ? Math.round((totalAnswered / totalQuestions) * 100) : 0;
 
@@ -38,7 +39,7 @@ export default function Header({
         </button>
 
         {/* Status & Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           {step === 'assessment' && (
             <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 sm:gap-2 sm:px-3">
               <FileBarChart2 className="h-3.5 w-3.5 text-brand-600" />
@@ -48,6 +49,20 @@ export default function Header({
               </span>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={onOpenAbout}
+            aria-current={step === 'about' ? 'page' : undefined}
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+              step === 'about'
+                ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'
+            }`}
+          >
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            <span>เกี่ยวกับเรา</span>
+          </button>
 
           {(step === 'assessment' || step === 'result') && (
             <button

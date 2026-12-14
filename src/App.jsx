@@ -4,6 +4,7 @@ import Header from './components/Header';
 import AdBanner from './components/AdBanner';
 import WelcomeScreen from './components/WelcomeScreen';
 import AssessmentWizard from './components/AssessmentWizard';
+import AboutUs from './components/AboutUs';
 import PrivacyNoticeLink from './components/PrivacyNoticeLink';
 
 const ResultDashboard = lazy(() => import('./components/ResultDashboard'));
@@ -27,6 +28,7 @@ export default function App() {
     }
     return 'welcome';
   });
+  const [previousStep, setPreviousStep] = useState('welcome');
 
   const [demographics, setDemographics] = useState(
     () =>
@@ -72,7 +74,7 @@ export default function App() {
     if (!hasMeaningfulData) return;
 
     const ts = saveState({
-      step,
+      step: step === 'about' ? previousStep : step,
       demographics,
       answers,
       currentDomainId,
@@ -85,6 +87,7 @@ export default function App() {
     if (ts) setLastSavedAt(ts);
   }, [
     step,
+    previousStep,
     demographics,
     answers,
     currentDomainId,
@@ -188,6 +191,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleOpenAbout = useCallback(() => {
+    if (step !== 'about') {
+      setPreviousStep(step);
+      setStep('about');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [step]);
+
+  const handleCloseAbout = useCallback(() => {
+    setStep(previousStep === 'about' ? 'welcome' : previousStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [previousStep]);
+
   const handleClearSavedFromWelcome = useCallback(() => {
     clearSavedState();
     setAnswers({});
@@ -211,7 +227,11 @@ export default function App() {
           totalAnswered={results.totalAnswered}
           totalQuestions={results.totalQuestions}
           onReset={handleReset}
-          onGoHome={() => setStep('welcome')}
+          onGoHome={() => {
+            setStep('welcome');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenAbout={handleOpenAbout}
         />
       </div>
 
@@ -244,6 +264,14 @@ export default function App() {
           />
         )}
 
+        {step === 'about' && (
+          <AboutUs
+            onBack={handleCloseAbout}
+            hasSavedProgress={results.totalAnswered > 0}
+            previousStep={previousStep}
+          />
+        )}
+
         {step === 'result' && (
           <Suspense
             fallback={
@@ -269,20 +297,33 @@ export default function App() {
                 setStep('assessment');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onOpenAbout={handleOpenAbout}
               onReset={handleReset}
             />
           </Suspense>
         )}
       </div>
 
-      {/* Subtle Site Footer with Privacy Notice link (hidden in print & avoids fixed mobile bar during assessment) */}
+      {/* Subtle Site Footer with About Us & Privacy Notice links (hidden in print & avoids fixed mobile bar during assessment) */}
       {step !== 'result' && (
         <footer
           className={`border-t border-slate-200/70 bg-white/70 px-4 py-3 text-center text-[11px] text-slate-500 no-print ${
             step === 'assessment' ? 'mb-20 lg:mb-0' : ''
           }`}
         >
-          <span>แบบประเมินความพร้อมมาตรฐาน PDPA (128 ข้อ) • </span>
+          <span>แบบประเมินความพร้อมมาตรฐาน PDPA (128 ข้อ) โดย DBC Group • </span>
+          {step !== 'about' && (
+            <>
+              <button
+                type="button"
+                onClick={handleOpenAbout}
+                className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
+              >
+                เกี่ยวกับเรา
+              </button>
+              <span> • </span>
+            </>
+          )}
           <PrivacyNoticeLink />
         </footer>
       )}
