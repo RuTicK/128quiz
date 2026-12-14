@@ -1,4 +1,4 @@
-import { ShieldCheck, RotateCcw, FileBarChart2, Info } from 'lucide-react';
+import { RotateCcw, FileBarChart2, Info } from 'lucide-react';
 
 export default function Header({
   step,
@@ -17,18 +17,21 @@ export default function Header({
         <button
           type="button"
           onClick={onGoHome}
-          className="flex min-w-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85 sm:gap-3"
+          className="flex min-w-0 items-center gap-2.5 text-left transition-opacity hover:opacity-85 sm:gap-3.5"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white shadow-sm sm:h-10 sm:w-10">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+          <img
+            src="./DPO%20Online%20-%20bg%20e-learning.png"
+            alt="DBC Group — PDPA Thailand"
+            className="h-8 w-auto max-w-[130px] shrink-0 object-contain sm:h-10 sm:max-w-[165px]"
+          />
+          <div className="hidden h-7 w-px shrink-0 bg-slate-200 sm:block" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+              <span className="truncate text-xs font-bold tracking-tight text-slate-900 sm:text-base">
                 PDPA 128
-                <span className="hidden xs:inline sm:inline"> Self-Assessment</span>
+                <span className="hidden md:inline"> Self-Assessment</span>
               </span>
-              <span className="hidden rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 sm:inline-block">
+              <span className="hidden rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 lg:inline-block">
                 เกณฑ์ สคส. 2569
               </span>
             </div>
