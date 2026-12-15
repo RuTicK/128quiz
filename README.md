@@ -60,10 +60,10 @@ window.__APP_CONFIG__ = {
     META_PIXEL_ID: '',      // เช่น '123456789012345' (โหลดเฉพาะเมื่อผู้ใช้ยอมรับคุกกี้ Marketing)
   },
   BANNER_LINKS: {
-    'dpo-in-action': '',
-    'pdpa-in-action': '',
     'pdpa-audit': '',
-    'banner-ads-website': '',
+    'pdpa-consult': '',
+    'dpo-outsource': '',
+    'mini-dpac': '',
   },
 };
 ```
