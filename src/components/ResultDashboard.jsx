@@ -35,6 +35,10 @@ import { trackEvent } from '../utils/analytics';
 import AdBanner from './AdBanner';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
 import SocialBar from './SocialBar';
+import {
+  RankRecommendationCard,
+  ServiceRecommendationsSection,
+} from './ResultRecommendations';
 
 const TIER_STYLES = {
   emerald: {
@@ -485,6 +489,13 @@ export default function ResultDashboard({
         </div>
       </div>
 
+      {/* Conditional Recommendation & CTA Card (Rank 1–4) */}
+      <RankRecommendationCard
+        percentage={viewPercentage}
+        mandatoryUnpassed={viewMandatory.unpassed}
+        maxScore={viewMaxScore}
+      />
+
       {/* Radar Chart + Strengths & Priority Gaps (Overall View only) */}
       {!isSingleDomain && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 print-break-inside-avoid">
@@ -916,6 +927,9 @@ export default function ResultDashboard({
 
       {/* Bottom Banner (Result page & bottom of downloadable PDF) */}
       <AdBanner slot="pdfBottom" />
+
+      {/* Service Directory & LINE Official Contact Card */}
+      <ServiceRecommendationsSection />
 
       {/* Privacy-First Social Share & DBC Group Follow Bar (hidden in print) */}
       <SocialBar
