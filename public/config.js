@@ -21,10 +21,10 @@ window.__APP_CONFIG__ = {
   // ลิงก์ปลายทางของ Banner แต่ละอัน (ต้องขึ้นต้นด้วย https:// — แก้บนเซิร์ฟเวอร์ได้ทันทีโดยไม่ต้อง build ใหม่)
   // หากเว้นว่างไว้ แบนเนอร์นั้นจะแสดงเป็นรูปภาพปกติ (กดไม่ได้)
   BANNER_LINKS: {
-    'pdpa-audit': '',      // pmm_pdpathailand_dbcgroup_audit.png (Top Slider + PDF ด้านบน)
-    'pdpa-consult': '',    // pmm_pdpathailand_dbcgroup_consult.png (Top Slider + PDF ตรงกลาง)
-    'dpo-outsource': '',   // pmm_pdpathailand_dbcgroup_dpooutsource.png (Top Slider + PDF ด้านล่าง)
-    'mini-dpac': '',       // pmm_pdpathailand_dbcgroup_minidpac.png (Top Slider)
+    'pdpa-audit': 'https://pdpathailand.info/audit-pmm',            // pmm_pdpathailand_dbcgroup_audit.png (Top Slider + PDF ด้านบน)
+    'pdpa-consult': 'https://pdpathailand.info/consult-service-pmm', // pmm_pdpathailand_dbcgroup_consult.png (Top Slider + PDF ตรงกลาง)
+    'dpo-outsource': 'https://pdpathailand.info/dpo-outsource-pmm',  // pmm_pdpathailand_dbcgroup_dpooutsource.png (Top Slider + PDF ด้านล่าง)
+    'mini-dpac': 'https://pdpathailand.info/mini-dpac-pmm',          // pmm_pdpathailand_dbcgroup_minidpac.png (Top Slider)
   },
 
   // ลิงก์ช่องทางโซเชียลของ DBC Group (ต้องขึ้นต้นด้วย https://)
