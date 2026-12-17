@@ -10,9 +10,8 @@ window.__APP_CONFIG__ = {
   // URL ประกาศความเป็นส่วนตัวของบริษัท (รองรับเฉพาะ https://... หรือพาธภายในเว็บ เช่น /privacy.html)
   PRIVACY_NOTICE_URL: 'https://dbcgroup.asia/privacy-notice-training-other-activities/',
 
-  // ลิงก์ Google Form สำหรับให้ผู้ใช้ส่งข้อเสนอแนะในการปรับปรุงระบบ (เช่น 'https://forms.gle/...')
-  // หากเว้นว่างไว้ ปุ่มส่งข้อเสนอแนะจะใช้อีเมล pdpa@dbcgroup.asia เป็นค่าเริ่มต้นอัตโนมัติ
-  FEEDBACK_FORM_URL: '',
+  // ลิงก์ Google Form สำหรับให้ผู้ใช้ส่งข้อเสนอแนะในการปรับปรุงระบบ (ใช้พาธ /viewform เพื่อให้คนภายนอกกรอกได้)
+  FEEDBACK_FORM_URL: 'https://docs.google.com/forms/d/1By-NR2U_Ztds04OHE6aU6sfzdHuxqI8vOpMWMsEM3FY/viewform',
 
   // เครื่องมือวิเคราะห์และการตลาด (โหลดเฉพาะเมื่อผู้ใช้กดยอมรับคุกกี้หมวดนั้นๆ ตามมาตรฐาน PDPA Opt-In 100%)
   // เว้นว่างไว้ก่อนได้ เมื่อมี ID แล้วค่อยนำมาใส่ใน dist/config.js บนเซิร์ฟเวอร์ได้เลยโดยไม่ต้อง build ใหม่

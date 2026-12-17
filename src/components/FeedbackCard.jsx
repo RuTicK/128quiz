@@ -1,8 +1,8 @@
 import { ExternalLink, MessageSquarePlus } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 
-const FALLBACK_FEEDBACK_MAILTO =
-  'mailto:pdpa@dbcgroup.asia?subject=%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B8%AD%E0%B9%81%E0%B8%99%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%20PDPA%20Self-Assessment';
+const DEFAULT_FEEDBACK_FORM_URL =
+  'https://docs.google.com/forms/d/1By-NR2U_Ztds04OHE6aU6sfzdHuxqI8vOpMWMsEM3FY/viewform';
 
 function isSafeHttpsUrl(url) {
   if (typeof url !== 'string') return false;
@@ -34,7 +34,7 @@ function getFeedbackFormUrl() {
   if (candidate && isSafeHttpsUrl(candidate)) {
     return { href: candidate, isExternalForm: true };
   }
-  return { href: FALLBACK_FEEDBACK_MAILTO, isExternalForm: false };
+  return { href: DEFAULT_FEEDBACK_FORM_URL, isExternalForm: true };
 }
 
 export function FeedbackLink({ className = '' }) {
