@@ -13,6 +13,7 @@ import {
   Network,
   CheckCircle2,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import {
   BUSINESS_TYPES,
@@ -25,6 +26,7 @@ import {
 import { formatThaiDateTime } from '../utils/storage';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
 import SocialBar from './SocialBar';
+import FeedbackCard from './FeedbackCard';
 
 const VALID_ORG_SIZE_VALUES = new Set(ORG_SIZES.map((item) => item.value));
 
@@ -126,10 +128,18 @@ export default function WelcomeScreen({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Hero Intro (Top on Mobile, Top-Left on Desktop) */}
         <div className="space-y-4 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-800 sm:px-3.5 sm:text-xs">
+          <a
+            href="https://pdpathailand.com/knowledge/prnews/pdpc-certification-mark-guide/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-800 transition hover:border-brand-400 hover:bg-brand-100 sm:px-3.5 sm:text-xs"
+          >
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-600" />
-            อ้างอิงประกาศ สคส. พ.ศ. 2569 • เกณฑ์ 4 กลุ่ม 10 ด้าน 128 ข้อ
-          </div>
+            <span className="underline decoration-brand-300 underline-offset-2">
+              อ้างอิงประกาศ สคส. พ.ศ. 2569 • เกณฑ์ 4 กลุ่ม 10 ด้าน 128 ข้อ
+            </span>
+            <ExternalLink className="h-3 w-3 shrink-0 text-brand-600" />
+          </a>
 
           <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
             ประเมินความพร้อมมาตรฐาน{' '}
@@ -422,6 +432,9 @@ export default function WelcomeScreen({
 
       {/* Privacy-First Social Share & DBC Group Follow Bar */}
       <SocialBar className="mt-8" />
+
+      {/* User Feedback Google Form CTA Card */}
+      <FeedbackCard className="mt-4" />
     </div>
   );
 }

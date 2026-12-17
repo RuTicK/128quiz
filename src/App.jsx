@@ -7,6 +7,7 @@ import AssessmentWizard from './components/AssessmentWizard';
 import AboutUs from './components/AboutUs';
 import CookieConsent from './components/CookieConsent';
 import PrivacyNoticeLink from './components/PrivacyNoticeLink';
+import { FeedbackLink } from './components/FeedbackCard';
 import { loadConsent, saveConsent } from './utils/consent';
 import { applyConsentToTrackers, trackEvent } from './utils/analytics';
 
@@ -357,6 +358,8 @@ export default function App() {
             </>
           )}
           <PrivacyNoticeLink />
+          <span> • </span>
+          <FeedbackLink />
           <span> • </span>
           <button
             type="button"

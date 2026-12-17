@@ -11,6 +11,22 @@
  *      - Fail: Missing any mandatory item OR overall score < 80%
  */
 
+/**
+ * Sort actionable gap items by risk priority:
+ * 1. Non-Conformity (answer === 0) before Partial Conformity (answer === 1)
+ * 2. Mandatory Legal items (isMandatory === true) before Best Practice items
+ * 3. Question ID ascending
+ */
+export function sortGapsByRisk(items) {
+  return [...items].sort((a, b) => {
+    const statusDiff = (a.answer === 0 ? 0 : 1) - (b.answer === 0 ? 0 : 1);
+    if (statusDiff !== 0) return statusDiff;
+    const mandatoryDiff = (a.isMandatory ? 0 : 1) - (b.isMandatory ? 0 : 1);
+    if (mandatoryDiff !== 0) return mandatoryDiff;
+    return a.id - b.id;
+  });
+}
+
 function evaluateDomainTier(stat, percentage) {
   if (stat.unanswered > 0) {
     return {
@@ -177,8 +193,17 @@ export function calculateAssessmentResults(domains, questions, answers) {
     const pct = stat.maxScore > 0 ? Number(((stat.score / stat.maxScore) * 100).toFixed(2)) : null;
     const isComplete = stat.unanswered === 0;
     const hasAnyAnswer = stat.answered > 0;
+    const sortedMandatory = sortGapsByRisk(stat.unpassedMandatoryItems);
+    const sortedBestPractice = sortGapsByRisk(stat.gapBestPracticeItems);
+    const allGapItems = sortGapsByRisk([
+      ...stat.unpassedMandatoryItems,
+      ...stat.gapBestPracticeItems,
+    ]);
     return {
       ...stat,
+      unpassedMandatoryItems: sortedMandatory,
+      gapBestPracticeItems: sortedBestPractice,
+      allGapItems,
       isComplete,
       hasAnyAnswer,
       percentage: pct,
@@ -253,6 +278,13 @@ export function calculateAssessmentResults(domains, questions, answers) {
   const strongestDomains = sortedDesc.slice(0, 3);
   const weakestDomains = sortedAsc.slice(0, 3);
 
+  const sortedUnpassedMandatory = sortGapsByRisk(unpassedMandatoryItems);
+  const sortedGapBestPractice = sortGapsByRisk(gapBestPracticeItems);
+  const allGapItems = sortGapsByRisk([
+    ...unpassedMandatoryItems,
+    ...gapBestPracticeItems,
+  ]);
+
   return {
     totalQuestions,
     totalAnswered,
@@ -276,9 +308,10 @@ export function calculateAssessmentResults(domains, questions, answers) {
       evaluated: mandatoryEvaluated,
       passed: mandatoryPassed,
       unpassed: mandatoryUnpassed,
-      unpassedItems: unpassedMandatoryItems,
+      unpassedItems: sortedUnpassedMandatory,
     },
-    gapBestPracticeItems,
+    gapBestPracticeItems: sortedGapBestPractice,
+    allGapItems,
     tier: {
       code: tierCode,
       title: tierTitle,

@@ -27,16 +27,16 @@ export default function Header({
           <div className="hidden h-7 w-px shrink-0 bg-slate-200 sm:block" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-xs font-bold tracking-tight text-slate-900 sm:text-base">
-                PDPA 128
-                <span className="hidden md:inline"> Self-Assessment</span>
-              </span>
-              <span className="hidden rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 lg:inline-block">
-                เกณฑ์ สคส. 2569
+              <span className="truncate text-xs font-bold tracking-tight text-slate-900 sm:text-sm lg:text-base">
+                PDPA Self-Assessment
+                <span className="hidden md:inline">
+                  {' '}
+                  ตามเกณฑ์ PMM (Privacy Maturity Model) ของ PDPC 2026
+                </span>
               </span>
             </div>
             <p className="hidden truncate text-xs text-slate-500 sm:block">
-              แบบประเมินความพร้อมมาตรฐานการคุ้มครองข้อมูลส่วนบุคคล 10 ด้าน 128 ข้อ
+              แบบประเมินระดับความพร้อมขององค์กรด้านการคุ้มครองข้อมูลส่วนบุคคล ตามเกณฑ์ของ สคส. 2569
             </p>
           </div>
         </button>

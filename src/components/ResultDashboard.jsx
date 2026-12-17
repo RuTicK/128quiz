@@ -35,6 +35,7 @@ import { trackEvent } from '../utils/analytics';
 import AdBanner from './AdBanner';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
 import SocialBar from './SocialBar';
+import FeedbackCard, { FeedbackLink } from './FeedbackCard';
 import {
   RankRecommendationCard,
   ServiceRecommendationsSection,
@@ -99,6 +100,7 @@ export default function ResultDashboard({
   onReset,
 }) {
   const [showAllGaps, setShowAllGaps] = useState(false);
+  const [gapFilter, setGapFilter] = useState('all'); // 'all' | 'mandatory' | 'best_practice'
 
   const activeDomain =
     selectedDomainId !== null && selectedDomainId !== undefined
@@ -146,10 +148,26 @@ export default function ResultDashboard({
     target: 90,
   }));
 
+  const allGaps = isSingleDomain
+    ? activeDomain.allGapItems || []
+    : results.allGapItems || [];
   const unpassedMandatory = isSingleDomain
     ? activeDomain.unpassedMandatoryItems
     : results.mandatory.unpassedItems;
-  const displayedGaps = showAllGaps ? unpassedMandatory : unpassedMandatory.slice(0, 10);
+  const bestPracticeGaps = isSingleDomain
+    ? activeDomain.gapBestPracticeItems || []
+    : results.gapBestPracticeItems || [];
+
+  const filteredGaps =
+    gapFilter === 'mandatory'
+      ? unpassedMandatory
+      : gapFilter === 'best_practice'
+      ? bestPracticeGaps
+      : allGaps;
+
+  const nonConformityGapCount = allGaps.filter((item) => item.answer === 0).length;
+  const partialGapCount = allGaps.filter((item) => item.answer === 1).length;
+  const displayedGaps = showAllGaps ? filteredGaps : filteredGaps.slice(0, 10);
 
   const evaluatedDomains = results.domainResults.filter((d) => d.hasAnyAnswer);
 
@@ -160,10 +178,18 @@ export default function ResultDashboard({
         <button
           type="button"
           onClick={onBackToEdit}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.99] sm:w-auto"
+          className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold shadow-sm transition active:scale-[0.99] sm:w-auto ${
+            isSingleDomain || !results.isFullAssessment
+              ? 'bg-indigo-600 text-white shadow-indigo-600/20 hover:bg-indigo-700'
+              : 'border-2 border-brand-600 bg-brand-50 text-brand-800 hover:bg-brand-100'
+          }`}
         >
-          <ArrowLeft className="h-4 w-4" />
-          {results.isFullAssessment ? 'กลับไปดู/แก้ไขคำตอบ' : 'ประเมินด้านอื่นต่อ / แก้ไขคำตอบ'}
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          {isSingleDomain
+            ? 'ย้อนกลับไปทำแบบทดสอบ / ประเมินด้านอื่นต่อ'
+            : results.isFullAssessment
+            ? 'กลับไปดู / แก้ไขคำตอบ'
+            : 'ย้อนกลับไปทำแบบทดสอบด้านที่เหลือต่อ'}
         </button>
 
         <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
@@ -202,6 +228,7 @@ export default function ResultDashboard({
               type="button"
               onClick={() => {
                 setShowAllGaps(false);
+                setGapFilter('all');
                 onSelectResultScope(null);
               }}
               className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-bold transition ${
@@ -220,6 +247,7 @@ export default function ResultDashboard({
                   type="button"
                   onClick={() => {
                     setShowAllGaps(false);
+                    setGapFilter('all');
                     onSelectResultScope(d.id);
                   }}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
@@ -242,6 +270,30 @@ export default function ResultDashboard({
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Prominent Return-to-Quiz Callout when viewing Single-Domain result (hidden when printing) */}
+      {isSingleDomain && (
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-brand-50 p-4 shadow-sm sm:flex-row sm:items-center no-print">
+          <div className="text-xs sm:text-sm">
+            <div className="font-bold text-indigo-950">
+              กำลังดูผลประเมินเฉพาะด้านที่ {activeDomain.id}: {activeDomain.nameTh}
+            </div>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {results.isFullAssessment
+                ? 'คุณสามารถกดปุ่มด้านขวาเพื่อย้อนกลับไปแก้ไขคำตอบในด้านนี้ หรือสลับดูภาพรวมด้านบนได้ทันที'
+                : `ประเมินครบแล้ว ${results.completedDomainsCount}/10 ด้าน — กดปุ่มด้านขวาเพื่อกลับไปทำแบบทดสอบในด้านอื่นต่อ`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onBackToEdit}
+            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98] sm:w-auto"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span>ย้อนกลับไปทำแบบทดสอบ</span>
+          </button>
         </div>
       )}
 
@@ -843,25 +895,43 @@ export default function ResultDashboard({
             </span>
           </div>
           <p className="mt-1 text-xs text-emerald-800">
-            คุณสามารถพิมพ์รายงานเฉพาะด้านนี้ หรือกด &quot;ประเมินด้านอื่นต่อ&quot; ด้านบนเพื่อประเมินด้านที่เหลือได้ทันที
+            {bestPracticeGaps.length > 0
+              ? `เหลือเพียงประเด็นแนวปฏิบัติที่ดีเพิ่มเติมอีก ${bestPracticeGaps.length} ข้อด้านล่าง หรือกดย้อนกลับเพื่อประเมินด้านที่เหลือต่อได้ทันที`
+              : 'คุณสามารถพิมพ์รายงานเฉพาะด้านนี้ หรือกดปุ่มย้อนกลับไปทำแบบทดสอบเพื่อประเมินด้านที่เหลือได้ทันที'}
           </p>
         </div>
       )}
 
-      {/* Actionable Mandatory Legal Gaps Section */}
-      {unpassedMandatory.length > 0 && (
-        <div className="rounded-2xl border border-rose-200 bg-white p-6 shadow-sm print-break-before">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+      {/* Actionable Gaps Section (100% aligned with Partial + Non-Conformity counts, sorted by Risk Priority) */}
+      {allGaps.length > 0 && (
+        <div className="rounded-2xl border border-rose-200 bg-white p-4 shadow-sm sm:p-6 print-break-before">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1.5">
               <h3 className="flex items-center gap-2 text-base font-bold text-rose-900">
-                <AlertTriangle className="h-5 w-5 text-rose-600" />
-                รายการข้อที่กฎหมายกำหนดที่ต้องเร่งแก้ไข ({unpassedMandatory.length} ข้อ)
+                <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
+                รายการประเด็นที่ต้องเร่งแก้ไขและควรปรับปรุง ({allGaps.length} ข้อ)
               </h3>
-              <p className="mt-0.5 text-xs text-slate-600">
-                ข้อเหล่านี้เป็นข้อบังคับตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล ที่ยังปฏิบัติไม่ครบถ้วนหรือยังไม่ได้ดำเนินการ
+              <p className="text-xs text-slate-600">
+                เรียงลำดับตามความเสี่ยง: แสดงข้อที่<strong>ยังไม่ได้ปฏิบัติ</strong>ก่อน แล้วตามด้วย<strong>ปฏิบัติบางส่วน</strong> (โดยจัดข้อบังคับกฎหมายขึ้นก่อนแนวปฏิบัติที่ดี)
               </p>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-semibold">
+                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">
+                  ยังไม่ปฏิบัติ: {nonConformityGapCount} ข้อ
+                </span>
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">
+                  ปฏิบัติบางส่วน: {partialGapCount} ข้อ
+                </span>
+                <span className="text-slate-300">|</span>
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                  ข้อบังคับกฎหมาย: {unpassedMandatory.length} ข้อ
+                </span>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700">
+                  แนวปฏิบัติที่ดี: {bestPracticeGaps.length} ข้อ
+                </span>
+              </div>
             </div>
-            {unpassedMandatory.length > 10 && (
+
+            {filteredGaps.length > 10 && (
               <button
                 type="button"
                 onClick={() => setShowAllGaps((prev) => !prev)}
@@ -873,7 +943,7 @@ export default function ResultDashboard({
                   </>
                 ) : (
                   <>
-                    แสดงครบทั้งหมด {unpassedMandatory.length} ข้อ{' '}
+                    แสดงครบทั้งหมด {filteredGaps.length} ข้อ{' '}
                     <ChevronDown className="h-3.5 w-3.5" />
                   </>
                 )}
@@ -881,46 +951,110 @@ export default function ResultDashboard({
             )}
           </div>
 
-          <div className="mt-4 space-y-2.5">
-            {displayedGaps.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs print-break-inside-avoid"
+          {/* Filter Tabs (hidden in print) */}
+          {bestPracticeGaps.length > 0 && unpassedMandatory.length > 0 && (
+            <div className="mt-3.5 flex flex-wrap gap-2 border-b border-slate-100 pb-3 no-print">
+              <button
+                type="button"
+                onClick={() => {
+                  setGapFilter('all');
+                  setShowAllGaps(false);
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  gapFilter === 'all'
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-white">
-                      ข้อ {item.id}
-                    </span>
-                    <span className="rounded bg-slate-200 px-2 py-0.5 font-semibold text-slate-700">
-                      ด้านที่ {item.domainId}
-                    </span>
-                    {item.lawRef && (
-                      <span className="rounded bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">
-                        {item.lawRef}
+                ทั้งหมด ({allGaps.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGapFilter('mandatory');
+                  setShowAllGaps(false);
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  gapFilter === 'mandatory'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                }`}
+              >
+                ข้อบังคับกฎหมาย ({unpassedMandatory.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGapFilter('best_practice');
+                  setShowAllGaps(false);
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  gapFilter === 'best_practice'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                }`}
+              >
+                แนวปฏิบัติที่ดี ({bestPracticeGaps.length})
+              </button>
+            </div>
+          )}
+
+          <div className="mt-4 space-y-2.5">
+            {displayedGaps.map((item) => {
+              const isNonConformity = item.answer === 0;
+              return (
+                <div
+                  key={item.id}
+                  className={`rounded-xl border p-3.5 text-xs print-break-inside-avoid ${
+                    isNonConformity
+                      ? 'border-rose-200 bg-rose-50/40'
+                      : 'border-slate-200 bg-slate-50/70'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-white">
+                        ข้อ {item.id}
                       </span>
-                    )}
+                      <span className="rounded bg-slate-200 px-2 py-0.5 font-semibold text-slate-700">
+                        ด้านที่ {item.domainId}
+                      </span>
+                      <span
+                        className={`rounded px-2 py-0.5 font-semibold ${
+                          item.isMandatory
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-indigo-100 text-indigo-800'
+                        }`}
+                      >
+                        {item.isMandatory ? 'ข้อบังคับกฎหมาย' : 'แนวปฏิบัติที่ดี'}
+                      </span>
+                      {item.lawRef && (
+                        <span className="rounded bg-brand-50 px-2 py-0.5 font-semibold text-brand-700">
+                          {item.lawRef}
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                        isNonConformity
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {isNonConformity ? 'ยังไม่ได้ปฏิบัติ (เร่งด่วน)' : 'ปฏิบัติบางส่วน'}
+                    </span>
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-bold ${
-                      item.answer === 1
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                    }`}
-                  >
-                    {item.answer === 1 ? 'ปฏิบัติบางส่วน' : 'ยังไม่ได้ปฏิบัติ'}
-                  </span>
-                </div>
-                <p className="mt-2 font-medium leading-relaxed text-slate-800">
-                  {item.question}
-                </p>
-                {item.scoringGuide?.['3'] && (
-                  <p className="mt-1.5 text-[11px] text-emerald-800">
-                    <strong>เป้าหมายเพื่อให้ผ่านครบถ้วน:</strong> {item.scoringGuide['3']}
+                  <p className="mt-2 font-medium leading-relaxed text-slate-800">
+                    {item.question}
                   </p>
-                )}
-              </div>
-            ))}
+                  {item.scoringGuide?.['3'] && (
+                    <p className="mt-1.5 text-[11px] text-emerald-800">
+                      <strong>เป้าหมายเพื่อให้ผ่านครบถ้วน:</strong> {item.scoringGuide['3']}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -931,11 +1065,36 @@ export default function ResultDashboard({
       {/* Service Directory & LINE Official Contact Card */}
       <ServiceRecommendationsSection />
 
+      {/* Bottom Return-to-Quiz Action Bar (especially handy on mobile / single-domain view) */}
+      {(isSingleDomain || !results.isFullAssessment) && (
+        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:flex-row sm:p-5 no-print">
+          <div className="text-center sm:text-left">
+            <div className="text-sm font-bold text-indigo-950">
+              ต้องการทำแบบทดสอบด้านอื่นต่อ หรือแก้ไขคำตอบ?
+            </div>
+            <p className="mt-0.5 text-xs text-slate-600">
+              คำตอบเดิมของคุณถูกบันทึกไว้แล้ว สามารถกลับไปทำต่อจากจุดเดิมได้ทันที
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onBackToEdit}
+            className="inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98] sm:w-auto"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span>ย้อนกลับไปทำแบบทดสอบ</span>
+          </button>
+        </div>
+      )}
+
       {/* Privacy-First Social Share & DBC Group Follow Bar (hidden in print) */}
       <SocialBar
         title="ชวนเพื่อนหรือองค์กรอื่นร่วมประเมินความพร้อม PDPA"
         subtitle="ปุ่มแชร์แบบ Privacy-First ไม่เปิดเผยคะแนนของคุณ และไม่ฝังคุกกี้ติดตามก่อนคลิก"
       />
+
+      {/* User Feedback Google Form CTA Card (hidden in print) */}
+      <FeedbackCard />
 
       {/* Footer Note + Shared-computer notice + Privacy Notice & Cookie Settings links */}
       <footer className="border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
@@ -962,6 +1121,8 @@ export default function ResultDashboard({
           <PrivacyNoticeLink
             linkClassName="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
           />
+          <span className="no-print">•</span>
+          <FeedbackLink className="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700 no-print" />
           {onOpenCookieSettings && (
             <>
               <span className="no-print">•</span>
