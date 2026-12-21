@@ -25,7 +25,6 @@ import {
 } from '../data/demographics';
 import { formatThaiDateTime } from '../utils/storage';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
-import SocialBar from './SocialBar';
 import FeedbackCard from './FeedbackCard';
 
 const VALID_ORG_SIZE_VALUES = new Set(ORG_SIZES.map((item) => item.value));
@@ -430,11 +429,8 @@ export default function WelcomeScreen({
         </div>
       </div>
 
-      {/* Privacy-First Social Share & DBC Group Follow Bar */}
-      <SocialBar className="mt-8" />
-
       {/* User Feedback Google Form CTA Card */}
-      <FeedbackCard className="mt-4" />
+      <FeedbackCard className="mt-8" />
     </div>
   );
 }

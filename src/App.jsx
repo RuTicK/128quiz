@@ -6,6 +6,7 @@ import WelcomeScreen from './components/WelcomeScreen';
 import AssessmentWizard from './components/AssessmentWizard';
 import AboutUs from './components/AboutUs';
 import CookieConsent from './components/CookieConsent';
+import FloatingSocial from './components/FloatingSocial';
 import PrivacyNoticeLink from './components/PrivacyNoticeLink';
 import { FeedbackLink } from './components/FeedbackCard';
 import { loadConsent, saveConsent } from './utils/consent';
@@ -370,6 +371,12 @@ export default function App() {
           </button>
         </footer>
       )}
+
+      {/* Floating Bottom-Right Privacy-First Social Buttons (hidden while first-visit Cookie Banner is open or when printing) */}
+      <FloatingSocial
+        step={step}
+        hidden={cookieConsent === null && !isCookieModalOpen}
+      />
 
       {/* PDPA Opt-In Cookie Banner & Settings Modal */}
       <CookieConsent

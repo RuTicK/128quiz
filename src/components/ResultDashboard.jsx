@@ -34,7 +34,6 @@ import { formatThaiDateTime } from '../utils/storage';
 import { trackEvent } from '../utils/analytics';
 import AdBanner from './AdBanner';
 import PrivacyNoticeLink from './PrivacyNoticeLink';
-import SocialBar from './SocialBar';
 import FeedbackCard, { FeedbackLink } from './FeedbackCard';
 import {
   RankRecommendationCard,
@@ -1086,12 +1085,6 @@ export default function ResultDashboard({
           </button>
         </div>
       )}
-
-      {/* Privacy-First Social Share & DBC Group Follow Bar (hidden in print) */}
-      <SocialBar
-        title="ชวนเพื่อนหรือองค์กรอื่นร่วมประเมินความพร้อม PDPA"
-        subtitle="ปุ่มแชร์แบบ Privacy-First ไม่เปิดเผยคะแนนของคุณ และไม่ฝังคุกกี้ติดตามก่อนคลิก"
-      />
 
       {/* User Feedback Google Form CTA Card (hidden in print) */}
       <FeedbackCard />
