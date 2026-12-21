@@ -13,7 +13,8 @@ const META_PIXEL_ID_REGEX = /^\d{5,20}$/;
 
 const loadedScripts = {
   ga4: false,
-  gtm: false,
+  gtm: new Set(),
+  gtmInitialized: false,
   metaPixel: false,
 };
 
@@ -31,6 +32,26 @@ export function isValidMetaPixelId(id) {
   return typeof id === 'string' && META_PIXEL_ID_REGEX.test(id.trim());
 }
 
+export function parseGtmIds(...inputs) {
+  const result = [];
+  const seen = new Set();
+
+  for (const input of inputs) {
+    if (!input) continue;
+    const parts = Array.isArray(input) ? input : String(input).split(',');
+    for (const part of parts) {
+      if (typeof part !== 'string') continue;
+      const trimmed = part.trim();
+      if (isValidGtmId(trimmed) && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+  }
+
+  return result;
+}
+
 export function getAnalyticsConfig() {
   const runtime =
     typeof window !== 'undefined' && window.__APP_CONFIG__?.ANALYTICS
@@ -39,12 +60,18 @@ export function getAnalyticsConfig() {
   const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
 
   const rawGa4 = runtime.GA4_MEASUREMENT_ID || env.VITE_GA4_MEASUREMENT_ID || '';
-  const rawGtm = runtime.GTM_ID || env.VITE_GTM_ID || '';
   const rawMeta = runtime.META_PIXEL_ID || env.VITE_META_PIXEL_ID || '';
+
+  const gtmIds = parseGtmIds(
+    runtime.GTM_IDS,
+    runtime.GTM_ID,
+    env.VITE_GTM_ID,
+    isValidGtmId(rawGa4) ? rawGa4 : ''
+  );
 
   return {
     ga4Id: isValidGa4Id(rawGa4) ? rawGa4.trim() : '',
-    gtmId: isValidGtmId(rawGtm) ? rawGtm.trim() : '',
+    gtmIds,
     metaPixelId: isValidMetaPixelId(rawMeta) ? rawMeta.trim() : '',
   };
 }
@@ -101,23 +128,30 @@ function loadGa4(ga4Id, consent) {
   }
 }
 
-function loadGtm(gtmId, consent) {
-  if (!gtmId || typeof window === 'undefined') return;
+function loadGtmContainers(gtmIds, consent) {
+  if (!Array.isArray(gtmIds) || gtmIds.length === 0 || typeof window === 'undefined') return;
   ensureGtagStub();
 
-  if (!loadedScripts.gtm) {
+  if (!loadedScripts.gtmInitialized) {
     window.gtag('consent', 'default', buildGoogleConsentPayload(consent));
+    window.gtag('js', new Date());
     window.dataLayer.push({
       'gtm.start': Date.now(),
       event: 'gtm.js',
     });
-    injectScriptOnce(
-      'pdpa-gtm-script',
-      `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`
-    );
-    loadedScripts.gtm = true;
+    loadedScripts.gtmInitialized = true;
   } else {
     window.gtag('consent', 'update', buildGoogleConsentPayload(consent));
+  }
+
+  for (const gtmId of gtmIds) {
+    if (!loadedScripts.gtm.has(gtmId)) {
+      injectScriptOnce(
+        `pdpa-gtm-script-${gtmId}`,
+        `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`
+      );
+      loadedScripts.gtm.add(gtmId);
+    }
   }
 }
 
@@ -155,12 +189,12 @@ export function applyConsentToTrackers(consent) {
   currentConsent = consent;
   if (typeof window === 'undefined') return;
 
-  const { ga4Id, gtmId, metaPixelId } = getAnalyticsConfig();
+  const { ga4Id, gtmIds, metaPixelId } = getAnalyticsConfig();
 
   // Analytics (GA4 & GTM) — Opt-In strictly
   if (consent?.analytics) {
     if (ga4Id) loadGa4(ga4Id, consent);
-    if (gtmId) loadGtm(gtmId, consent);
+    if (gtmIds.length > 0) loadGtmContainers(gtmIds, consent);
   } else {
     if (ga4Id) {
       window[`ga-disable-${ga4Id}`] = true;
