@@ -4,7 +4,7 @@
 # กำหนด Cache-Control แยกตามพาธผ่าน map เพื่อไม่ให้ add_header ใน location ทับ Security Headers ระดับ server
 map $uri $pdpa_cache_control {
     default                                 "no-cache";
-    ~*^/(index\.html|config\.js)$           "no-cache, no-store, must-revalidate";
+    ~*^/(index\.html|config\.js|gtm-init\.js)$  "no-cache, no-store, must-revalidate";
     ~*^/assets/                             "public, max-age=31536000, immutable";
     ~*^/banners/                            "public, max-age=86400";
 }

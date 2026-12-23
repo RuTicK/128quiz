@@ -92,7 +92,7 @@ export default function CookieConsent({
                   เว็บไซต์นี้ใช้คุกกี้เพื่อพัฒนาประสบการณ์การใช้งาน
                 </h2>
                 <p className="text-xs leading-relaxed text-slate-600">
-                  ระบบจะ<strong>ไม่เปิดใช้งานคุกกี้เพื่อการวิเคราะห์และการตลาด</strong> (เช่น GA4, Google Tag Manager, Meta Pixel)
+                  ระบบจะ<strong>ไม่จัดเก็บคุกกี้เพื่อการวิเคราะห์และการตลาด</strong> (Google Consent Mode v2 สำหรับ GTM / GA4 และ Meta Pixel)
                   จนกว่าคุณจะให้ความยินยอม คุณสามารถเลือกตั้งค่าหรือถอนความยินยอมได้ตลอดเวลา{' '}
                   <PrivacyNoticeLink prefixText="อ่านเพิ่มเติมที่ " />
                 </p>

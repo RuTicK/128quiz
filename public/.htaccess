@@ -43,8 +43,8 @@ Options -Indexes
   # เปิดใช้งาน HSTS เมื่อยืนยันว่าโดเมนเปิด HTTPS สมบูรณ์แล้ว:
   # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
-  # ป้องกันไม่ให้เบราว์เซอร์แคช index.html และ config.js เพื่อให้ได้เวอร์ชันล่าสุดเสมอ
-  <FilesMatch "^(index\.html|config\.js)$">
+  # ป้องกันไม่ให้เบราว์เซอร์แคช index.html, config.js และ gtm-init.js เพื่อให้ได้เวอร์ชันล่าสุดเสมอ
+  <FilesMatch "^(index\.html|config\.js|gtm-init\.js)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 

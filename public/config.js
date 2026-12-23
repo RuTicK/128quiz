@@ -17,7 +17,7 @@ window.__APP_CONFIG__ = {
   // เว้นว่างไว้ก่อนได้ เมื่อมี ID แล้วค่อยนำมาใส่ใน dist/config.js บนเซิร์ฟเวอร์ได้เลยโดยไม่ต้อง build ใหม่
   ANALYTICS: {
     GA4_MEASUREMENT_ID: '', // เช่น 'G-XXXXXXXXXX' (หากใช้ GA4 Measurement ID โดยตรง)
-    GTM_ID: ['GTM-MKKMHBLM', 'GTM-TK8V77DT'], // รองรับ 1 ตัวหรือหลายตัว (หมวด Analytics)
+    GTM_ID: 'GTM-TK8V77DT', // Google Tag Manager Container ID (ทำงานร่วมกับ Consent Mode v2)
     META_PIXEL_ID: '',      // เช่น '123456789012345' (หมวด Marketing)
   },
 

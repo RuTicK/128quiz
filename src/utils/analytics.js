@@ -132,8 +132,14 @@ function loadGtmContainers(gtmIds, consent) {
   if (!Array.isArray(gtmIds) || gtmIds.length === 0 || typeof window === 'undefined') return;
   ensureGtagStub();
 
-  if (!loadedScripts.gtmInitialized) {
-    window.gtag('consent', 'default', buildGoogleConsentPayload(consent));
+  const consentPayload = buildGoogleConsentPayload(consent);
+  const alreadyBootstrapped =
+    loadedScripts.gtmInitialized ||
+    (typeof document !== 'undefined' &&
+      gtmIds.some((id) => Boolean(document.getElementById(`pdpa-gtm-script-${id}`))));
+
+  if (!alreadyBootstrapped) {
+    window.gtag('consent', 'default', consentPayload);
     window.gtag('js', new Date());
     window.dataLayer.push({
       'gtm.start': Date.now(),
@@ -141,18 +147,26 @@ function loadGtmContainers(gtmIds, consent) {
     });
     loadedScripts.gtmInitialized = true;
   } else {
-    window.gtag('consent', 'update', buildGoogleConsentPayload(consent));
+    window.gtag('consent', 'update', consentPayload);
+    loadedScripts.gtmInitialized = true;
   }
 
   for (const gtmId of gtmIds) {
+    const scriptId = `pdpa-gtm-script-${gtmId}`;
     if (!loadedScripts.gtm.has(gtmId)) {
       injectScriptOnce(
-        `pdpa-gtm-script-${gtmId}`,
+        scriptId,
         `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`
       );
       loadedScripts.gtm.add(gtmId);
     }
   }
+
+  window.dataLayer.push({
+    event: 'cookie_consent_update',
+    analytics_consent: Boolean(consent?.analytics),
+    marketing_consent: Boolean(consent?.marketing),
+  });
 }
 
 function loadMetaPixel(pixelId) {
@@ -201,6 +215,13 @@ export function applyConsentToTrackers(consent) {
     }
     if (typeof window.gtag === 'function') {
       window.gtag('consent', 'update', buildGoogleConsentPayload(consent));
+    }
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: 'cookie_consent_update',
+        analytics_consent: false,
+        marketing_consent: Boolean(consent?.marketing),
+      });
     }
     clearNonEssentialCookies({ clearAnalytics: true });
   }
